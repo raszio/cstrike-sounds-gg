@@ -28,6 +28,10 @@ Keep untrimmed audio outside the repo (e.g. `~/Downloads/gg_cs/`); only trimmed 
    make cut ID=faaah
    ```
 
+   On a clip that is already catalogued, this clears its recorded cut points (`start`/`end`):
+   the file is assumed to be a new Audacity export that replaced the cut. Its `gain` and `note`
+   stay.
+
 3. **Listen** to the clip:
 
    ```sh
@@ -69,7 +73,8 @@ build.
 
 ## What the build checks
 
-`make build` stops with an error, writing nothing, on an unknown clip ID, more than one clip on a
+`make build` stops with an error, writing nothing, on a malformed `catalog.toml` or `mapping.toml`
+(bad TOML, a missing required field), an unknown clip ID, more than one clip on a
 killstreak level, or a sound path over 64 characters. It warns about kill-event clips over 2.5 s
 and round-event clips over 6 s.
 
