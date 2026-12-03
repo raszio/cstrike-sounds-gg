@@ -21,7 +21,7 @@ class MappingError(ValueError):
 class Event:
     name: str
     clips: tuple[str, ...]  # clip IDs; AQS picks one at random
-    kind: str = ""  # "kill" or "round"
+    kind: str  # one of KINDS; decides the clip-length warning
     trigger: str = ""
     hears: str = ""
     sound_key: str | None = None  # plain event: the AQS.ini key that gets the sound paths
@@ -52,6 +52,12 @@ def from_data(data):
 
 def parse(entry):
     name = entry["name"]
+    kind = entry.get("kind")
+    if kind is None:
+        raise MappingError(f"event {name!r}: missing required field kind")
+    if kind not in KINDS:
+        raise MappingError(f"event {name!r}: kind must be one of {', '.join(KINDS)}, "
+                           f"got {kind!r}")
     kills = entry.get("kills")
     sound_key = entry.get("sound_key")
     if (kills is None) == (sound_key is None):
@@ -65,7 +71,7 @@ def parse(entry):
     return Event(
         name=name,
         clips=tuple(entry.get("clips", [])),
-        kind=entry.get("kind", ""),
+        kind=kind,
         trigger=entry.get("trigger", ""),
         hears=entry.get("hears", ""),
         sound_key=sound_key,

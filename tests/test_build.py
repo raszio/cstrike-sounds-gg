@@ -21,6 +21,7 @@ CATALOG = "".join(
 MAPPING = """
 [[event]]
 name = "HEADSHOT"
+kind = "kill"
 trigger = "a kill with a shot to the head"
 hears = "only the killer"
 sound_key = "HEADSHOT SOUNDS"

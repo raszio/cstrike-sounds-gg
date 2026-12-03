@@ -59,6 +59,7 @@ class MessageTest(unittest.TestCase):
         revenge = """
 [[event]]
 name = "REVENGE"
+kind = "kill"
 sound_key = "REVENGE SOUNDS"
 message_keys = ["REVENGE KILLER MESSAGE", "REVENGE VICTIM MESSAGE"]
 clips = ["a", "b"]
@@ -94,11 +95,13 @@ class StreakTest(unittest.TestCase):
         streaks = """
 [[event]]
 name = "TRIPLE KILL"
+kind = "kill"
 kills = 3
 clips = ["a"]
 
 [[event]]
 name = "GODLIKE"
+kind = "kill"
 kills = 30
 clips = ["b"]
 message = "%s IS A GOD"

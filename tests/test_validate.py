@@ -6,14 +6,15 @@ from ggsounds import build
 from tests.test_build import CATALOG, ROOT, make_project
 
 
-def event(name, sound_key, clips, extra=""):
+def event(name, sound_key, clips, extra="", kind="kill"):
     ids = ", ".join(f'"{c}"' for c in clips)
-    return f'\n[[event]]\nname = "{name}"\nsound_key = "{sound_key}"\nclips = [{ids}]\n{extra}'
+    return (f'\n[[event]]\nname = "{name}"\nkind = "{kind}"\nsound_key = "{sound_key}"\n'
+            f'clips = [{ids}]\n{extra}')
 
 
 def streak(name, kills, clips):
     ids = ", ".join(f'"{c}"' for c in clips)
-    return f'\n[[event]]\nname = "{name}"\nkills = {kills}\nclips = [{ids}]\n'
+    return f'\n[[event]]\nname = "{name}"\nkind = "kill"\nkills = {kills}\nclips = [{ids}]\n'
 
 
 class ValidationTest(unittest.TestCase):
@@ -104,28 +105,34 @@ class DurationWarningTest(unittest.TestCase):
         self.assertIn("aqs_holyshit", warning)
         self.assertIn("3.85 s", warning)
 
-    def test_round_start_allows_up_to_6_seconds(self):
+    def test_a_round_event_allows_up_to_6_seconds(self):
         self.assertEqual(self.warnings_for(event("ROUND START", "ROUNDSTART SOUNDS",
-                                                 ["aqs_holyshit"])), [])
+                                                 ["aqs_holyshit"], kind="round")), [])
 
     def test_clip_over_6_seconds_on_a_round_event_warns(self):
-        for key in ("ROUNDSTART SOUNDS", "FLAWLESS SOUNDS", "HATTRICK SOUNDS", "TLMSTANDING SOUNDS"):
-            with self.subTest(key):
-                [warning] = self.warnings_for(event("ROUND", key, ["aqs_holyshit", "aqs_laughs2"]))
-                self.assertIn("aqs_laughs2", warning)
-                self.assertIn("7.75 s", warning)
+        [warning] = self.warnings_for(event("ROUND START", "ROUNDSTART SOUNDS",
+                                            ["aqs_holyshit", "aqs_laughs2"], kind="round"))
+        self.assertIn("aqs_laughs2", warning)
+        self.assertIn("7.75 s", warning)
 
-    def test_an_explicit_kind_in_the_mapping_overrides_the_build_list(self):
+    def test_the_mappings_kind_alone_decides_the_limit(self):
         self.assertEqual(self.warnings_for(event("CUSTOM", "KNIFE SOUNDS", ["aqs_holyshit"],
-                                                 'kind = "round"\n')), [])
+                                                 kind="round")), [])
         [warning] = self.warnings_for(event("ROUND START", "ROUNDSTART SOUNDS", ["aqs_holyshit"],
-                                            'kind = "kill"\n'))
+                                            kind="kill"))
         self.assertIn("aqs_holyshit", warning)
 
     def test_an_unknown_kind_fails_the_build(self):
         with self.assertRaises(build.BuildError):
             self.warnings_for(event("HEADSHOT", "HEADSHOT SOUNDS", ["aqs_headshot"],
-                                    'kind = "bonus"\n'))
+                                    kind="bonus"))
+
+    def test_the_repo_mapping_marks_exactly_the_round_events_as_round(self):
+        from ggsounds import mapping
+        events = mapping.load(ROOT / "mapping.toml")
+        self.assertEqual(sorted(e.sound_key for e in events if e.kind == "round"),
+                         ["FLAWLESS SOUNDS", "HATTRICK SOUNDS", "ROUNDSTART SOUNDS",
+                          "TLMSTANDING SOUNDS"])
 
 
 if __name__ == "__main__":

@@ -18,12 +18,7 @@ INI_PATH = "addons/amxmodx/configs/AQS.ini"
 HASH_LENGTH = 6
 MAX_SOUND_PATH = 64  # GoldSrc limit, counted relative to sound/
 
-# Every event is a kill event except these round events (round start, flawless victory,
-# hat-trick, last man standing), named by their AQS.ini sound key. A mapping entry may set
-# `kind = "kill"` or `kind = "round"` to override.
-ROUND_EVENT_KEYS = frozenset({
-    "ROUNDSTART SOUNDS", "FLAWLESS SOUNDS", "HATTRICK SOUNDS", "TLMSTANDING SOUNDS"})
-MAX_SECONDS = {"kill": 2.5, "round": 6.0}  # longer clips get a warning
+MAX_SECONDS = {"kill": 2.5, "round": 6.0}  # per mapping.KINDS; longer clips get a warning
 
 
 class BuildError(Exception):
@@ -66,13 +61,6 @@ def sound_path_length(clip_id):
     return len(f"{SOUND_SUBDIR}/{clip_id}_{'0' * HASH_LENGTH}.wav")
 
 
-def event_kind(event):
-    """'kill' or 'round': an explicit `kind` in the mapping wins, else ROUND_EVENT_KEYS decides."""
-    if event.kind:
-        return event.kind
-    return "round" if event.sound_key in ROUND_EVENT_KEYS else "kill"
-
-
 def wav_seconds(wav_bytes):
     with wave.open(io.BytesIO(wav_bytes)) as w:
         return w.getnframes() / w.getframerate()
@@ -108,10 +96,10 @@ def render(project, warn=warn_to_stderr):
                 sound_paths[cid] = f"{SOUND_SUBDIR}/{wav_name(cid, wav)}"
                 files[f"sound/{sound_paths[cid]}"] = wav
                 seconds[cid] = wav_seconds(wav)
-            limit = MAX_SECONDS[event_kind(event)]
+            limit = MAX_SECONDS[event.kind]
             if seconds[cid] > limit:
                 warn(f"event {event.name}: clip {cid} is {seconds[cid]:.2f} s, "
-                     f"over {limit:g} s for a {event_kind(event)} event")
+                     f"over {limit:g} s for a {event.kind} event")
     files[INI_PATH] = render_ini(template, events, sound_paths).encode("utf-8")
     return files
 
@@ -154,9 +142,6 @@ def validate(events, clips):
         if event.is_streak and streak_kills.count(event.kills) > 1:
             problems.append(f"event {event.name}: another killstreak level also has "
                             f"kills = {event.kills}")
-        if event.kind and event.kind not in MAX_SECONDS:
-            problems.append(f"event {event.name}: kind must be one of "
-                            f"{', '.join(MAX_SECONDS)}, got {event.kind!r}")
     return problems
 
 
