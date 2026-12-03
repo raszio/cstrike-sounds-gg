@@ -100,7 +100,11 @@ def render(project, warn=warn_to_stderr):
             if seconds[cid] > limit:
                 warn(f"event {event.name}: clip {cid} is {seconds[cid]:.2f} s, "
                      f"over {limit:g} s for a {event.kind} event")
-    files[INI_PATH] = render_ini(template, events, sound_paths).encode("utf-8")
+    try:
+        ini = render_ini(template, events, sound_paths)
+    except aqsini.TemplateError as e:
+        raise BuildError(f"{project.template.relative_to(project.root)}: {e}") from e
+    files[INI_PATH] = ini.encode("utf-8")
     return files
 
 

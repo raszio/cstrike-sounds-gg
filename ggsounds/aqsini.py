@@ -9,6 +9,10 @@ import re
 SEPARATOR = " , "
 
 
+class TemplateError(ValueError):
+    """The template lacks a line the mapping needs, or has it more than once."""
+
+
 def sound_list(paths):
     """Format sound paths (relative to sound/) as one AQS value; AQS picks one at random."""
     return SEPARATOR.join(paths)
@@ -34,7 +38,7 @@ def set_streaks(text, levels):
         raise ValueError(f"more than one killstreak level for REQUIREDKILLS {duplicates}")
     starts = list(_LEVEL.finditer(text))
     if not starts:
-        raise KeyError("AQS.ini template has no killstreak level lines")
+        raise TemplateError("AQS.ini template has no killstreak level lines")
     # Each template level is a chunk: from its REQUIREDKILLS line to the next level's, or, for
     # the last, to the first blank line after it. Trailing blank lines are not part of a chunk.
     chunks = {}
@@ -77,14 +81,14 @@ def set_value(text, key, value):
     """Return `text` with the value of the uncommented line `key = ...` replaced by `value`.
 
     The key, the `=` and the padding after it are kept, as is the line ending.
-    Raises KeyError if the key is missing and ValueError if it appears more than once.
+    Raises TemplateError if the key is missing or appears more than once.
     """
     pattern = re.compile(
         r"^(" + re.escape(key) + r"[ \t]*=[ \t]*)([^\r\n]*)(\r?\n|$)", re.MULTILINE
     )
     matches = pattern.findall(text)
     if not matches:
-        raise KeyError(f"AQS.ini template has no line for key {key!r}")
+        raise TemplateError(f"AQS.ini template has no line for key {key!r}")
     if len(matches) > 1:
-        raise ValueError(f"AQS.ini template has {len(matches)} lines for key {key!r}")
+        raise TemplateError(f"AQS.ini template has {len(matches)} lines for key {key!r}")
     return pattern.sub(lambda m: m.group(1) + value + m.group(3), text, count=1)

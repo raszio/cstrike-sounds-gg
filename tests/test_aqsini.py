@@ -40,11 +40,11 @@ class SetValueTest(unittest.TestCase):
         self.assertEqual(out, "#HEADSHOT SOUNDS = old\nHEADSHOT SOUNDS = new\n")
 
     def test_unknown_key_is_an_error(self):
-        with self.assertRaisesRegex(KeyError, "NOPE SOUNDS"):
+        with self.assertRaisesRegex(aqsini.TemplateError, "NOPE SOUNDS"):
             aqsini.set_value(TEMPLATE, "NOPE SOUNDS", "x")
 
     def test_key_present_twice_is_an_error(self):
-        with self.assertRaisesRegex(ValueError, "HEADSHOT SOUNDS"):
+        with self.assertRaisesRegex(aqsini.TemplateError, "HEADSHOT SOUNDS"):
             aqsini.set_value(TEMPLATE + "HEADSHOT SOUNDS = again\n", "HEADSHOT SOUNDS", "x")
 
 

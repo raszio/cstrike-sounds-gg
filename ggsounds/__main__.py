@@ -4,7 +4,7 @@ import argparse
 import pathlib
 import sys
 
-from . import audio, build, cut, listen
+from . import audio, build, catalog, cut, listen
 
 DEFAULT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -45,7 +45,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         return args.func(args) or 0
-    except (audio.ToolMissing, audio.RenderError, build.BuildError,
+    except (audio.ToolMissing, audio.RenderError, build.BuildError, catalog.CatalogError,
             cut.CutError, listen.ListenError) as e:
         for line in str(e).splitlines():
             print(f"error: {line}", file=sys.stderr)

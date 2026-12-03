@@ -7,6 +7,10 @@ import re
 import tomllib
 
 
+class CatalogError(ValueError):
+    """catalog.toml cannot be read: bad TOML or a malformed entry."""
+
+
 @dataclasses.dataclass(frozen=True)
 class Clip:
     id: str
@@ -19,20 +23,29 @@ class Clip:
 
 
 def load(path):
-    """Read catalog.toml into {clip ID: Clip}."""
+    """Read catalog.toml into {clip ID: Clip}. Raises CatalogError on a mistake in it."""
     with open(path, "rb") as f:
-        data = tomllib.load(f)
+        try:
+            data = tomllib.load(f)
+        except tomllib.TOMLDecodeError as e:
+            raise CatalogError(f"{pathlib.Path(path).name}: {e}") from e
     return {cid: parse(cid, entry) for cid, entry in data.get("clip", {}).items()}
 
 
 def parse(cid, entry):
+    if not isinstance(entry.get("file"), str):
+        raise CatalogError(f"clip {cid}: missing required field file (a path such as "
+                           f"\"clips/{cid}.flac\")")
+    gain = entry.get("gain", 0.0)
+    if isinstance(gain, bool) or not isinstance(gain, (int, float)):
+        raise CatalogError(f"clip {cid}: gain must be a number of dB, got {gain!r}")
     return Clip(
         id=cid,
         file=pathlib.PurePosixPath(entry["file"]),
         source=entry.get("source", ""),
         start=entry.get("start"),
         end=entry.get("end"),
-        gain=float(entry.get("gain", 0.0)),
+        gain=float(gain),
         note=entry.get("note", ""),
     )
 
