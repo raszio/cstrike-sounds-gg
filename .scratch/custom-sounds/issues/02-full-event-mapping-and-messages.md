@@ -9,7 +9,7 @@ server's current one apart from the `gg/` paths and hashed file names.
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Every sound-bearing key in the template is covered: per-event SOUNDS lists and every killstreak `SOUND = n REQUIREDKILLS k` line
 - [x] Each entry has a trigger description and who hears it (taken from AQS's own config comments and its other settings, such as "only killer")
@@ -17,3 +17,7 @@ server's current one apart from the `gg/` paths and hashed file names.
 - [x] Killstreak levels are generated numbered without gaps, in order of required kills
 - [x] An optional `message` replaces the matching HUD message line; when it's left out, the template's text is kept
 - [x] Changing one entry's clips or message changes only that entry's lines in the generated `AQS.ini`
+
+## Comments
+
+Resolved on 2026-12-03: implemented on branch `custom-sounds` and merged into `main`; code-review fixes in 024cd27.

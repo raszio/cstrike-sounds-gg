@@ -11,10 +11,14 @@ in `dist/`.
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Cutting works for every format in the source folder (mp3, opus, aac)
 - [x] An ID that isn't lowercase ASCII snake_case is rejected
 - [x] Re-cutting an existing ID asks for confirmation (or needs an explicit force flag) instead of silently overwriting
 - [x] The untrimmed source is never copied into the repo
 - [x] `make listen` works with whatever player is installed locally (ffplay at least), with a clear error if none is found
+
+## Comments
+
+Resolved on 2026-12-03: implemented on branch `custom-sounds` and merged into `main`; code-review fixes in 024cd27.

@@ -10,7 +10,7 @@ the Makefile. See `../SPEC.md` for formats, paths and numbers.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] The stock AQS WAVs from the server's pinned commit are in the repo, each listed in the catalog with a stock ID
 - [x] The server's current `AQS.ini` is copied in as the template, with a note recording where it came from
@@ -20,3 +20,7 @@ the Makefile. See `../SPEC.md` for formats, paths and numbers.
 - [x] The generated `AQS.ini` differs from the template only in the HEADSHOT sound line
 - [x] Python standard library only; a missing ffmpeg gives a clear error
 - [x] Committed locally on `main`, including `dist/`
+
+## Comments
+
+Resolved on 2026-12-03: implemented on branch `custom-sounds` and merged into `main`; code-review fixes in 024cd27.

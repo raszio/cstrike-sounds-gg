@@ -10,7 +10,7 @@ over from an earlier build.
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] A clip ID that doesn't exist fails the build and names the event and the ID
 - [x] More than one clip on a killstreak level fails the build
@@ -18,3 +18,7 @@ over from an earlier build.
 - [x] Too-long clips give a warning showing the event, the clip and its duration
 - [x] Each event is labelled kill or round once, in the mapping or in the build's event list, not decided ad hoc
 - [x] `make check` exits non-zero on a stale, missing or leftover file in `dist/`, and zero after a fresh build
+
+## Comments
+
+Resolved on 2026-12-03: implemented on branch `custom-sounds` and merged into `main`; code-review fixes in 024cd27.
