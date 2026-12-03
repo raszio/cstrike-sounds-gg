@@ -6,13 +6,32 @@
 
 import dataclasses
 import hashlib
+import io
 import pathlib
+import re
+import sys
+import wave
 
 from . import aqsini, audio, catalog, mapping
 
 SOUND_SUBDIR = "gg"  # under sound/; also the prefix of every path written into AQS.ini
 INI_PATH = "addons/amxmodx/configs/AQS.ini"
 HASH_LENGTH = 6
+MAX_SOUND_PATH = 64  # GoldSrc limit, counted relative to sound/
+
+# A killstreak level's key in AQS.ini; AQS plays exactly one sound per level.
+KILLSTREAK_KEY = re.compile(r"SOUND = \d+ REQUIREDKILLS \d+")
+
+# Every event is a kill event except these round events (round start, flawless victory,
+# hat-trick, last man standing), named by their AQS.ini sound key. A mapping entry may set
+# `kind = "kill"` or `kind = "round"` to override.
+ROUND_EVENT_KEYS = frozenset({
+    "ROUNDSTART SOUNDS", "FLAWLESS SOUNDS", "HATTRICK SOUNDS", "TLMSTANDING SOUNDS"})
+MAX_SECONDS = {"kill": 2.5, "round": 6.0}  # longer clips get a warning
+
+
+class BuildError(Exception):
+    """The catalog or mapping is wrong; the message lists every problem found."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -46,13 +65,42 @@ def wav_name(clip_id, wav_bytes):
     return f"{clip_id}_{hashlib.sha256(wav_bytes).hexdigest()[:HASH_LENGTH]}.wav"
 
 
-def render(project):
-    """Return the complete dist/ contents as {posix path relative to dist/: bytes}."""
+def sound_path_length(clip_id):
+    """Length of a clip's path relative to sound/; known before rendering, the hash is fixed-size."""
+    return len(f"{SOUND_SUBDIR}/{clip_id}_{'0' * HASH_LENGTH}.wav")
+
+
+def event_kind(event):
+    """'kill' or 'round': an explicit `kind` in the mapping wins, else ROUND_EVENT_KEYS decides."""
+    if event.kind:
+        return event.kind
+    return "round" if event.sound_key in ROUND_EVENT_KEYS else "kill"
+
+
+def wav_seconds(wav_bytes):
+    with wave.open(io.BytesIO(wav_bytes)) as w:
+        return w.getnframes() / w.getframerate()
+
+
+def warn_to_stderr(message):
+    print(f"warning: {message}", file=sys.stderr)
+
+
+def render(project, warn=warn_to_stderr):
+    """Return the complete dist/ contents as {posix path relative to dist/: bytes}.
+
+    Raises BuildError on mapping mistakes, before any audio is rendered. Calls `warn` with
+    one message per clip that is too long for its event.
+    """
     clips = catalog.load(project.catalog)
     events = mapping.load(project.mapping)
+    problems = validate(events, clips)
+    if problems:
+        raise BuildError("\n".join(problems))
     ini = project.template.read_bytes().decode("utf-8")
     files = {}
     sound_paths = {}  # clip ID -> path relative to sound/
+    seconds = {}  # clip ID -> rendered duration
     for event in events:
         for cid in event.clips:
             if cid not in sound_paths:
@@ -60,10 +108,35 @@ def render(project):
                 wav = audio.render(project.root / clip.file, gain_db=clip.gain)
                 sound_paths[cid] = f"{SOUND_SUBDIR}/{wav_name(cid, wav)}"
                 files[f"sound/{sound_paths[cid]}"] = wav
+                seconds[cid] = wav_seconds(wav)
+            limit = MAX_SECONDS[event_kind(event)]
+            if seconds[cid] > limit:
+                warn(f"event {event.name}: clip {cid} is {seconds[cid]:.2f} s, "
+                     f"over {limit:g} s for a {event_kind(event)} event")
         value = aqsini.sound_list([sound_paths[cid] for cid in event.clips])
         ini = aqsini.set_value(ini, event.sound_key, value)
     files[INI_PATH] = ini.encode("utf-8")
     return files
+
+
+def validate(events, clips):
+    """Return one message per mapping mistake that would break the server config."""
+    problems = []
+    for event in events:
+        for cid in event.clips:
+            if cid not in clips:
+                problems.append(f"event {event.name}: unknown clip ID {cid!r}")
+            elif sound_path_length(cid) > MAX_SOUND_PATH:
+                problems.append(f"event {event.name}: clip {cid!r} gives a sound path of "
+                                f"{sound_path_length(cid)} characters, over GoldSrc's "
+                                f"{MAX_SOUND_PATH}; use a shorter clip ID")
+        if KILLSTREAK_KEY.fullmatch(event.sound_key) and len(event.clips) > 1:
+            problems.append(f"event {event.name}: a killstreak level takes one clip, "
+                            f"got {len(event.clips)}")
+        if event.kind and event.kind not in MAX_SECONDS:
+            problems.append(f"event {event.name}: kind must be one of "
+                            f"{', '.join(MAX_SECONDS)}, got {event.kind!r}")
+    return problems
 
 
 def write(project, files):
@@ -81,7 +154,27 @@ def write(project, files):
             path.write_bytes(data)
 
 
-def build(project):
-    files = render(project)
+def build(project, warn=warn_to_stderr):
+    files = render(project, warn=warn)
     write(project, files)
     return files
+
+
+def check(project):
+    """Compare dist/ on disk with a fresh render, without writing anything.
+
+    Returns sorted messages "stale: dist/<path>" (contents differ), "missing: dist/<path>"
+    and "leftover: dist/<path>" (a file the build would not produce); empty when up to date.
+    """
+    expected = render(project, warn=lambda message: None)
+    actual = {p.relative_to(project.dist).as_posix(): p
+              for p in project.dist.rglob("*") if p.is_file()} if project.dist.is_dir() else {}
+    problems = []
+    for rel in sorted(expected.keys() | actual.keys()):
+        if rel not in actual:
+            problems.append(f"missing: dist/{rel}")
+        elif rel not in expected:
+            problems.append(f"leftover: dist/{rel}")
+        elif actual[rel].read_bytes() != expected[rel]:
+            problems.append(f"stale: dist/{rel}")
+    return problems
