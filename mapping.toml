@@ -11,4 +11,4 @@ name = "HEADSHOT"
 trigger = "HEADSHOT: a kill with a shot to the head"
 hears = "only the killer (HEADSHOT ONLY KILLER = 1)"
 sound_key = "HEADSHOT SOUNDS"
-clips = ["aqs_headshot", "aqs_headshot2", "aqs_headshot3", "aqs_headshot4"]
+clips = ["aqs_headshot", "aqs_headshot2", "aqs_headshot3", "aqs_headshot4", "faaah"]

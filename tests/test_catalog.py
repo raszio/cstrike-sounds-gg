@@ -39,5 +39,63 @@ class LoadTest(unittest.TestCase):
         self.assertEqual(clips["bare"].gain, 0.0)
 
 
+EXISTING = (
+    "# header comment\n"
+    "\n"
+    "[clip.aqs_one]\n"
+    'file = "stock/aqs/one.wav"\n'
+    'note = "AQS stock"\n'
+    "\n"
+    "[clip.mine]   # hand-written comment\n"
+    'file = "clips/mine.flac"\n'
+    "gain = -2\n"
+    "\n"
+    "[clip.aqs_two]\n"
+    'file = "stock/aqs/two.wav"\n'
+)
+
+
+def loads(text):
+    with tempfile.NamedTemporaryFile("w", suffix=".toml", delete=False) as f:
+        f.write(text)
+    try:
+        return catalog.load(f.name)
+    finally:
+        pathlib.Path(f.name).unlink()
+
+
+class UpsertTest(unittest.TestCase):
+    NEW = catalog.Clip(id="faaah", file=pathlib.PurePosixPath("clips/faaah.flac"),
+                       source="faaah.mp3", start=0.25, end=1.5)
+
+    def test_a_new_clip_is_appended_and_the_rest_of_the_text_is_unchanged(self):
+        text = catalog.upsert(EXISTING, self.NEW)
+        self.assertTrue(text.startswith(EXISTING))
+        self.assertEqual(text[len(EXISTING):],
+                         '\n[clip.faaah]\nfile = "clips/faaah.flac"\nsource = "faaah.mp3"\n'
+                         "start = 0.25\nend = 1.5\n")
+        self.assertEqual(loads(text)["faaah"], self.NEW)
+
+    def test_appending_to_text_without_a_final_newline_still_gives_valid_toml(self):
+        text = catalog.upsert(EXISTING.rstrip("\n"), self.NEW)
+        self.assertEqual(set(loads(text)), {"aqs_one", "mine", "aqs_two", "faaah"})
+
+    def test_an_existing_clip_is_replaced_in_place_leaving_other_entries_alone(self):
+        clip = catalog.Clip(id="mine", file=pathlib.PurePosixPath("clips/mine.flac"),
+                            source="src.opus", start=3.0, end=4.125, gain=-2.0, note='say "hi"')
+        text = catalog.upsert(EXISTING, clip)
+        self.assertEqual(loads(text)["mine"], clip)
+        before, after = EXISTING.split("[clip.mine]")
+        self.assertTrue(text.startswith(before))
+        self.assertTrue(text.endswith("\n\n[clip.aqs_two]\n" + after.split("[clip.aqs_two]\n")[1]))
+        self.assertEqual(text.count("[clip.mine]"), 1)
+
+    def test_a_clip_without_cut_points_has_no_start_or_end(self):
+        clip = catalog.Clip(id="export", file=pathlib.PurePosixPath("clips/export.flac"))
+        text = catalog.upsert("", clip)
+        self.assertEqual(text, '[clip.export]\nfile = "clips/export.flac"\n')
+        self.assertIsNone(loads(text)["export"].start)
+
+
 if __name__ == "__main__":
     unittest.main()

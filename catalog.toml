@@ -378,3 +378,9 @@ note = "AQS stock"
 file = "stock/aqs/yourefunny.wav"
 source = "AdvancedQuakeSounds@6e9d36a sound/AQS/yourefunny.wav"
 note = "AQS stock"
+
+[clip.faaah]
+file = "clips/faaah.flac"
+source = "faaah.mp3"
+start = 0.15
+end = 1.6

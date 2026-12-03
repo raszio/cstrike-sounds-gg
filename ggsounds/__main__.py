@@ -4,7 +4,7 @@ import argparse
 import pathlib
 import sys
 
-from . import audio, build
+from . import audio, build, cut, listen
 
 DEFAULT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -24,10 +24,12 @@ def main(argv=None):
     # Each command: sub.add_parser(name, parents=[common], ...).set_defaults(func=cmd_<name>)
     sub.add_parser("build", parents=[common],
                    help="build dist/ from catalog.toml and mapping.toml").set_defaults(func=cmd_build)
+    cut.add_command(sub, common)
+    listen.add_command(sub, common)
     args = parser.parse_args(argv)
     try:
         args.func(args)
-    except (audio.ToolMissing, audio.RenderError) as e:
+    except (audio.ToolMissing, audio.RenderError, cut.CutError, listen.ListenError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0
