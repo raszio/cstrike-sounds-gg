@@ -52,7 +52,7 @@ trigger = "HEADSHOT: a kill with a shot to the head (not team kills)"
 hears = "only the killer (HEADSHOT ONLY KILLER = 1)"
 sound_key = "HEADSHOT SOUNDS"
 message_keys = ["HEADSHOT HUDMSG"]
-clips = ["aqs_headshot", "aqs_headshot2", "aqs_headshot3", "aqs_headshot4"]
+clips = ["aqs_headshot", "aqs_headshot2", "aqs_headshot3", "aqs_headshot4", "faaah"]
 
 # current KNIFE HUDMSG: "%s SLICED AND DICED %s!"  (1st %s = killer, 2nd %s = victim)
 [[event]]

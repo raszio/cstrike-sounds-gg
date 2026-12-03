@@ -119,10 +119,19 @@ class StockMappingTest(unittest.TestCase):
     def setUp(self):
         self.events = mapping.load(ROOT / "mapping.toml")
         self.clips = catalog.load(ROOT / "catalog.toml")
+        # Stock clips get their server path back; custom clips a gg/ path.
+        self.paths = {cid: f"quake_sounds/{clip.file.name}" if clip.file.parts[0] == "stock"
+                      else f"gg/{cid}_000000.wav" for cid, clip in self.clips.items()}
 
-    def test_stock_mapping_reproduces_the_server_ini_apart_from_sound_paths(self):
-        stock_paths = {cid: f"quake_sounds/{clip.file.name}" for cid, clip in self.clips.items()}
-        self.assertEqual(build.render_ini(TEMPLATE, self.events, stock_paths), TEMPLATE)
+    def test_stock_entries_reproduce_the_server_ini_apart_from_sound_paths(self):
+        # With an all-stock mapping the output is the template itself; entries that already
+        # use custom clips or messages may change only their own lines.
+        custom = [e for e in self.events
+                  if e.message or any(self.clips[c].file.parts[0] != "stock" for c in e.clips)]
+        owned = tuple(key for e in custom
+                      for key in (("SOUND = ",) if e.is_streak else (e.sound_key, *e.message_keys)))
+        diff = changed_lines(TEMPLATE, build.render_ini(TEMPLATE, self.events, self.paths))
+        self.assertEqual([line for line in diff if not line[2:].startswith(owned)], [])
 
     def test_every_sound_and_message_key_in_the_template_is_mapped(self):
         keys = re.findall(r"^([A-Z][A-Z ]*?(?:SOUNDS|HUDMSG[A-Z ]*|MESSAGE))[ \t]*=",
@@ -145,15 +154,16 @@ class StockMappingTest(unittest.TestCase):
                     self.assertEqual(len(e.clips), 1)
 
     def test_changing_one_entry_changes_only_its_lines(self):
-        stock_paths = {cid: f"quake_sounds/{clip.file.name}" for cid, clip in self.clips.items()}
+        paths = dict(self.paths, x="gg/x_000000.wav")
+        before = build.render_ini(TEMPLATE, self.events, paths)
         for i, e in enumerate(self.events):
             with self.subTest(e.name):
                 message = "NEW TEXT" if e.is_streak else {k: "NEW TEXT" for k in e.message_keys}
                 changed = dataclasses.replace(e, clips=("x",), message=message)
                 ini = build.render_ini(TEMPLATE, self.events[:i] + [changed] + self.events[i + 1:],
-                                       dict(stock_paths, x="gg/x_000000.wav"))
+                                       paths)
                 expected_lines = 1 + (1 if e.is_streak else len(e.message_keys))
-                diff = changed_lines(TEMPLATE, ini)
+                diff = changed_lines(before, ini)
                 self.assertEqual(len(diff), 2 * expected_lines, diff)
                 self.assertTrue(all("NEW TEXT" in line or "gg/x_000000.wav" in line
                                     for line in diff if line.startswith("+")), diff)
