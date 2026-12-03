@@ -63,6 +63,36 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn(b"Lavf", audio.render(STOCK_8BIT))
 
 
+class ShortClipTest(unittest.TestCase):
+    """A clip too short for ebur128 to gate (it reports -70 LUFS) is peak-normalised instead."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.src = pathlib.Path(self.tmp.name) / "blip.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                        "sine=frequency=440:duration=0.2:sample_rate=22050",
+                        "-af", "volume=-20dB", str(self.src)], check=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_peak_reaches_the_ceiling(self):
+        _, peak = integrated_loudness(audio.render(self.src))
+        self.assertAlmostEqual(peak, -1.0, delta=0.5)
+
+    def test_a_negative_gain_still_applies(self):
+        _, base = integrated_loudness(audio.render(self.src))
+        _, quieter = integrated_loudness(audio.render(self.src, gain_db=-6))
+        self.assertAlmostEqual(base - quieter, 6.0, delta=0.3)
+
+    def test_a_positive_gain_cannot_pass_the_ceiling(self):
+        _, peak = integrated_loudness(audio.render(self.src, gain_db=6))
+        self.assertLessEqual(peak, -0.5)
+
+    def test_same_input_and_gain_give_byte_identical_output(self):
+        self.assertEqual(audio.render(self.src, gain_db=-3), audio.render(self.src, gain_db=-3))
+
+
 class MissingFfmpegTest(unittest.TestCase):
     def test_missing_ffmpeg_raises_a_clear_error(self):
         old = os.environ.get("PATH", "")

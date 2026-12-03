@@ -51,17 +51,18 @@ def render(src, gain_db=0.0):
     The gain is linear (one volume change for the whole clip): enough to reach TARGET_LUFS,
     plus `gain_db`, but never more than keeps the true peak at or under TARGET_TP. A clip
     with loud peaks can therefore end up quieter than TARGET_LUFS; `gain_db` cannot push
-    it past the ceiling.
+    it past the ceiling. A clip too short or quiet for its loudness to be measured is
+    brought to the ceiling instead, then `gain_db` applies (so only a cut takes effect).
     """
     ffmpeg = require("ffmpeg")
     src = pathlib.Path(src)
     loudness, peak = _measure(ffmpeg, src)
-    if peak == float("-inf"):  # digital silence: nothing to normalise
-        gain = 0.0
-    else:
-        gain = TARGET_TP - peak
+    # Digital silence has no peak and nothing to normalise: keep it at 0 dB.
+    ceiling = 0.0 if peak == float("-inf") else TARGET_TP - peak
     if loudness > SILENCE_LUFS:
-        gain = min(TARGET_LUFS - loudness + gain_db, gain)
+        gain = min(TARGET_LUFS - loudness + gain_db, ceiling)
+    else:
+        gain = min(ceiling + gain_db, ceiling)
     filters = ",".join(_PREPARE + [
         f"volume={gain:.2f}dB",
         # Fade-out without knowing the length: reverse, fade in, reverse back.
