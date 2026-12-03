@@ -1,0 +1,380 @@
+# Every clip the build can use, keyed by clip ID: [clip.<id>].
+#
+#   file   path of the clip, relative to the repo root (clips/<id>.flac or stock/aqs/<name>.wav)
+#   source file the clip was cut from (the untrimmed file name; for stock: upstream path)
+#   start  cut start in seconds (optional; left out when unknown)
+#   end    cut end in seconds (optional)
+#   gain   extra gain in dB applied after loudness normalisation (optional, default 0)
+#   note   free text (optional)
+#
+# Stock clips come from AdvancedQuakeSounds@6e9d36a01469150c94bd68ccebe6d5ca6f0b9292 sound/AQS/.
+
+[clip.aqs_assassin]
+file = "stock/aqs/assassin.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/assassin.wav"
+note = "AQS stock"
+
+[clip.aqs_bullseye]
+file = "stock/aqs/bullseye.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/bullseye.wav"
+note = "AQS stock"
+
+[clip.aqs_comboking]
+file = "stock/aqs/comboking.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/comboking.wav"
+note = "AQS stock"
+
+[clip.aqs_dominating]
+file = "stock/aqs/dominating.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/dominating.wav"
+note = "AQS stock"
+
+[clip.aqs_dominating2]
+file = "stock/aqs/dominating2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/dominating2.wav"
+note = "AQS stock"
+
+[clip.aqs_doublekill]
+file = "stock/aqs/doublekill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/doublekill.wav"
+note = "AQS stock"
+
+[clip.aqs_doublekill2]
+file = "stock/aqs/doublekill2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/doublekill2.wav"
+note = "AQS stock"
+
+[clip.aqs_doublekill3]
+file = "stock/aqs/doublekill3.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/doublekill3.wav"
+note = "AQS stock"
+
+[clip.aqs_eagleeye]
+file = "stock/aqs/eagleeye.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/eagleeye.wav"
+note = "AQS stock"
+
+[clip.aqs_eagleeye2]
+file = "stock/aqs/eagleeye2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/eagleeye2.wav"
+note = "AQS stock"
+
+[clip.aqs_excellent]
+file = "stock/aqs/excellent.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/excellent.wav"
+note = "AQS stock"
+
+[clip.aqs_firstblood]
+file = "stock/aqs/firstblood.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/firstblood.wav"
+note = "AQS stock"
+
+[clip.aqs_firstblood2]
+file = "stock/aqs/firstblood2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/firstblood2.wav"
+note = "AQS stock"
+
+[clip.aqs_firstblood3]
+file = "stock/aqs/firstblood3.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/firstblood3.wav"
+note = "AQS stock"
+
+[clip.aqs_firstblood4]
+file = "stock/aqs/firstblood4.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/firstblood4.wav"
+note = "AQS stock"
+
+[clip.aqs_flawlessvictory]
+file = "stock/aqs/flawlessvictory.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/flawlessvictory.wav"
+note = "AQS stock"
+
+[clip.aqs_godlike]
+file = "stock/aqs/godlike.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/godlike.wav"
+note = "AQS stock"
+
+[clip.aqs_godlike2]
+file = "stock/aqs/godlike2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/godlike2.wav"
+note = "AQS stock"
+
+[clip.aqs_hattrick]
+file = "stock/aqs/hattrick.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/hattrick.wav"
+note = "AQS stock"
+
+[clip.aqs_hattrick2]
+file = "stock/aqs/hattrick2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/hattrick2.wav"
+note = "AQS stock"
+
+[clip.aqs_headhunter]
+file = "stock/aqs/headhunter.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/headhunter.wav"
+note = "AQS stock"
+
+[clip.aqs_headhunter2]
+file = "stock/aqs/headhunter2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/headhunter2.wav"
+note = "AQS stock"
+
+[clip.aqs_headshot]
+file = "stock/aqs/headshot.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/headshot.wav"
+note = "AQS stock"
+
+[clip.aqs_headshot2]
+file = "stock/aqs/headshot2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/headshot2.wav"
+note = "AQS stock"
+
+[clip.aqs_headshot3]
+file = "stock/aqs/headshot3.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/headshot3.wav"
+note = "AQS stock"
+
+[clip.aqs_headshot4]
+file = "stock/aqs/headshot4.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/headshot4.wav"
+note = "AQS stock"
+
+[clip.aqs_hexakill]
+file = "stock/aqs/hexakill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/hexakill.wav"
+note = "AQS stock"
+
+[clip.aqs_holyshit]
+file = "stock/aqs/holyshit.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/holyshit.wav"
+note = "AQS stock"
+
+[clip.aqs_humiliating]
+file = "stock/aqs/humiliating.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/humiliating.wav"
+note = "AQS stock"
+
+[clip.aqs_humiliatingdefeat]
+file = "stock/aqs/humiliatingdefeat.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/humiliatingdefeat.wav"
+note = "AQS stock"
+
+[clip.aqs_humiliation]
+file = "stock/aqs/humiliation.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/humiliation.wav"
+note = "AQS stock"
+
+[clip.aqs_iamtheoneandonly]
+file = "stock/aqs/iamtheoneandonly.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/iamtheoneandonly.wav"
+note = "AQS stock"
+
+[clip.aqs_impressive]
+file = "stock/aqs/impressive.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/impressive.wav"
+note = "AQS stock"
+
+[clip.aqs_killingmachine]
+file = "stock/aqs/killingmachine.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/killingmachine.wav"
+note = "AQS stock"
+
+[clip.aqs_killingspree]
+file = "stock/aqs/killingspree.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/killingspree.wav"
+note = "AQS stock"
+
+[clip.aqs_killingspree2]
+file = "stock/aqs/killingspree2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/killingspree2.wav"
+note = "AQS stock"
+
+[clip.aqs_laughs]
+file = "stock/aqs/laughs.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/laughs.wav"
+note = "AQS stock"
+
+[clip.aqs_laughs2]
+file = "stock/aqs/laughs2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/laughs2.wav"
+note = "AQS stock"
+
+[clip.aqs_laughs3]
+file = "stock/aqs/laughs3.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/laughs3.wav"
+note = "AQS stock"
+
+[clip.aqs_laughs4]
+file = "stock/aqs/laughs4.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/laughs4.wav"
+note = "AQS stock"
+
+[clip.aqs_ludicrouskill]
+file = "stock/aqs/ludicrouskill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/ludicrouskill.wav"
+note = "AQS stock"
+
+[clip.aqs_maniac]
+file = "stock/aqs/maniac.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/maniac.wav"
+note = "AQS stock"
+
+[clip.aqs_massacre]
+file = "stock/aqs/massacre.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/massacre.wav"
+note = "AQS stock"
+
+[clip.aqs_megakill]
+file = "stock/aqs/megakill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/megakill.wav"
+note = "AQS stock"
+
+[clip.aqs_megakill2]
+file = "stock/aqs/megakill2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/megakill2.wav"
+note = "AQS stock"
+
+[clip.aqs_monsterkill]
+file = "stock/aqs/monsterkill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/monsterkill.wav"
+note = "AQS stock"
+
+[clip.aqs_monsterkill2]
+file = "stock/aqs/monsterkill2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/monsterkill2.wav"
+note = "AQS stock"
+
+[clip.aqs_multikill]
+file = "stock/aqs/multikill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/multikill.wav"
+note = "AQS stock"
+
+[clip.aqs_multikill2]
+file = "stock/aqs/multikill2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/multikill2.wav"
+note = "AQS stock"
+
+[clip.aqs_outstanding]
+file = "stock/aqs/outstanding.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/outstanding.wav"
+note = "AQS stock"
+
+[clip.aqs_ownage]
+file = "stock/aqs/ownage.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/ownage.wav"
+note = "AQS stock"
+
+[clip.aqs_pancake]
+file = "stock/aqs/pancake.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/pancake.wav"
+note = "AQS stock"
+
+[clip.aqs_payback]
+file = "stock/aqs/payback.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/payback.wav"
+note = "AQS stock"
+
+[clip.aqs_pentakill]
+file = "stock/aqs/pentakill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/pentakill.wav"
+note = "AQS stock"
+
+[clip.aqs_pickupyourweaponsandfight]
+file = "stock/aqs/pickupyourweaponsandfight.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/pickupyourweaponsandfight.wav"
+note = "AQS stock"
+
+[clip.aqs_play]
+file = "stock/aqs/play.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/play.wav"
+note = "AQS stock"
+
+[clip.aqs_prepareforbattle]
+file = "stock/aqs/prepareforbattle.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/prepareforbattle.wav"
+note = "AQS stock"
+
+[clip.aqs_preparetofight]
+file = "stock/aqs/preparetofight.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/preparetofight.wav"
+note = "AQS stock"
+
+[clip.aqs_quadrakill]
+file = "stock/aqs/quadrakill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/quadrakill.wav"
+note = "AQS stock"
+
+[clip.aqs_rampage]
+file = "stock/aqs/rampage.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/rampage.wav"
+note = "AQS stock"
+
+[clip.aqs_rampage2]
+file = "stock/aqs/rampage2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/rampage2.wav"
+note = "AQS stock"
+
+[clip.aqs_retribution]
+file = "stock/aqs/retribution.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/retribution.wav"
+note = "AQS stock"
+
+[clip.aqs_shutdown]
+file = "stock/aqs/shutdown.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/shutdown.wav"
+note = "AQS stock"
+
+[clip.aqs_teamkiller]
+file = "stock/aqs/teamkiller.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/teamkiller.wav"
+note = "AQS stock"
+
+[clip.aqs_triplekill]
+file = "stock/aqs/triplekill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/triplekill.wav"
+note = "AQS stock"
+
+[clip.aqs_ultrakill]
+file = "stock/aqs/ultrakill.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/ultrakill.wav"
+note = "AQS stock"
+
+[clip.aqs_ultrakill2]
+file = "stock/aqs/ultrakill2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/ultrakill2.wav"
+note = "AQS stock"
+
+[clip.aqs_unreal]
+file = "stock/aqs/unreal.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/unreal.wav"
+note = "AQS stock"
+
+[clip.aqs_unstoppable]
+file = "stock/aqs/unstoppable.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/unstoppable.wav"
+note = "AQS stock"
+
+[clip.aqs_unstoppable2]
+file = "stock/aqs/unstoppable2.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/unstoppable2.wav"
+note = "AQS stock"
+
+[clip.aqs_vengeance]
+file = "stock/aqs/vengeance.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/vengeance.wav"
+note = "AQS stock"
+
+[clip.aqs_whickedsick]
+file = "stock/aqs/whickedsick.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/whickedsick.wav"
+note = "AQS stock"
+
+[clip.aqs_youarethelastmanstanding]
+file = "stock/aqs/youarethelastmanstanding.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/youarethelastmanstanding.wav"
+note = "AQS stock"
+
+[clip.aqs_yourefunny]
+file = "stock/aqs/yourefunny.wav"
+source = "AdvancedQuakeSounds@6e9d36a sound/AQS/yourefunny.wav"
+note = "AQS stock"

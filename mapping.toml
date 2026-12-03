@@ -1,0 +1,14 @@
+# Which clips play on which AQS event, in the order events happen in a round.
+#
+#   name       AQS event name
+#   trigger    when it plays, in plain English
+#   hears      who hears it
+#   sound_key  the AQS.ini key whose value is replaced with the clips' sound paths
+#   clips      clip IDs from catalog.toml; AQS picks one at random; [] keeps the event with no sound
+
+[[event]]
+name = "HEADSHOT"
+trigger = "HEADSHOT: a kill with a shot to the head"
+hears = "only the killer (HEADSHOT ONLY KILLER = 1)"
+sound_key = "HEADSHOT SOUNDS"
+clips = ["aqs_headshot", "aqs_headshot2", "aqs_headshot3", "aqs_headshot4"]

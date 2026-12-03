@@ -1,0 +1,8 @@
+The stock Advanced Quake Sounds WAVs, unmodified.
+
+Source:  https://github.com/ClaudiuHKS/AdvancedQuakeSounds
+Commit:  6e9d36a01469150c94bd68ccebe6d5ca6f0b9292 (the commit the fun-gru1 server compiles)
+Path:    sound/AQS/*.wav (74 files)
+License: MIT, see LICENSE in this folder.
+
+Each file is listed in catalog.toml with the ID aqs_<file name without .wav>.

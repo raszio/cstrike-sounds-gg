@@ -12,11 +12,11 @@ the Makefile. See `../SPEC.md` for formats, paths and numbers.
 
 **Status:** ready-for-agent
 
-- [ ] The stock AQS WAVs from the server's pinned commit are in the repo, each listed in the catalog with a stock ID
-- [ ] The server's current `AQS.ini` is copied in as the template, with a note recording where it came from
-- [ ] `.gitignore` blocks audio files outside the clip and stock folders
-- [ ] `make build` produces 16-bit mono 22050 Hz WAVs, normalised to −16 LUFS / −1 dBTP with a short fade-out, named `<id>_<hash6>.wav`
-- [ ] Running the build twice gives byte-identical output (same names, same bytes)
-- [ ] The generated `AQS.ini` differs from the template only in the HEADSHOT sound line
-- [ ] Python standard library only; a missing ffmpeg gives a clear error
-- [ ] Committed locally on `main`, including `dist/`
+- [x] The stock AQS WAVs from the server's pinned commit are in the repo, each listed in the catalog with a stock ID
+- [x] The server's current `AQS.ini` is copied in as the template, with a note recording where it came from
+- [x] `.gitignore` blocks audio files outside the clip and stock folders
+- [x] `make build` produces 16-bit mono 22050 Hz WAVs, normalised to −16 LUFS / −1 dBTP with a short fade-out, named `<id>_<hash6>.wav`
+- [x] Running the build twice gives byte-identical output (same names, same bytes)
+- [x] The generated `AQS.ini` differs from the template only in the HEADSHOT sound line
+- [x] Python standard library only; a missing ffmpeg gives a clear error
+- [x] Committed locally on `main`, including `dist/`

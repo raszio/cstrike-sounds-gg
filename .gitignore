@@ -1,0 +1,43 @@
+# Untrimmed source audio never enters the repo (see .scratch/custom-sounds/SPEC.md).
+# Block audio and video files everywhere (any letter case), then allow only:
+#   clips/*.flac       trimmed clips
+#   stock/aqs/*.wav    stock AQS sounds
+#   dist/sound/gg/*.wav build output
+
+*.[wW][aA][vV]
+*.[fF][lL][aA][cC]
+*.[mM][pP]3
+*.[oO][pP][uU][sS]
+*.[oO][gG][gG]
+*.[oO][gG][aA]
+*.[aA][aA][cC]
+*.[mM]4[aA]
+*.[mM][pP]4
+*.[wW][mM][aA]
+*.[aA][iI][fF]
+*.[aA][iI][fF][fF]
+*.[aA][iI][fF][cC]
+*.[aA][uU]
+*.[mM][kK][aA]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[mM][oO][vV]
+*.[wW][eE][bB][aA]
+*.[aA][mM][rR]
+*.[aA][cC]3
+*.[cC][aA][fF]
+*.3[gG][pP]
+*.[wW][vV]
+*.[aA][pP][eE]
+*.[aA][lL][aA][cC]
+*.[mM][iI][dD]
+*.[mM][iI][dD][iI]
+*.[aA][uU][pP]
+*.[aA][uU][pP]3
+
+!/clips/*.flac
+!/stock/aqs/*.wav
+!/dist/sound/gg/*.wav
+
+__pycache__/
+*.pyc

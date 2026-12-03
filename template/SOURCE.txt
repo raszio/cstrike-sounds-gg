@@ -1,0 +1,10 @@
+AQS.ini here is the template for the build. Only its sound and message lines are replaced;
+every other line reaches dist/addons/amxmodx/configs/AQS.ini unchanged.
+
+Copied verbatim on 2026-12-03 from the fun-gru1 server repo:
+  ~/repos/cs16-server/servers/fun-gru1/apps/cs16/addons/amxmodx/configs/AQS.ini
+  sha256 49d21ae70ed753fe08d31e22e696a6e23386831b2964abbc26994f3e0697cd45
+That file is upstream AdvancedQuakeSounds AQS.ini at commit
+6e9d36a01469150c94bd68ccebe6d5ca6f0b9292, changed to use sounds under quake_sounds/ and SQL off.
+
+When the server's AQS.ini changes, copy it here again and update this note.
