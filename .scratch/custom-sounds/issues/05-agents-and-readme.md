@@ -21,7 +21,7 @@ and commit.
 
 **Status:** ready-for-agent
 
-- [ ] `AGENTS.md` describes the apply steps without needing the server repo, and points to the fun-gru1 specifics as one example
-- [ ] Every Makefile target is documented with an example
-- [ ] The mapping's fields (trigger, who hears it, clips, message) are explained, with the random-pick and one-clip-per-killstreak-level rules
-- [ ] The docs follow the writing-for-agents guidance (short, imperative, no duplicated spec)
+- [x] `AGENTS.md` describes the apply steps without needing the server repo, and points to the fun-gru1 specifics as one example
+- [x] Every Makefile target is documented with an example
+- [x] The mapping's fields (trigger, who hears it, clips, message) are explained, with the random-pick and one-clip-per-killstreak-level rules
+- [x] The docs follow the writing-for-agents guidance (short, imperative, no duplicated spec)

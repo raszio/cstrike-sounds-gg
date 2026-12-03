@@ -1,3 +1,5 @@
+Read `AGENTS.md` before changing sounds or applying `dist/` to a server.
+
 ## Agent skills
 
 ### Issue tracker
