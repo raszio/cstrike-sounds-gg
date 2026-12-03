@@ -9,6 +9,7 @@ import pathlib
 import re
 
 from . import audio, catalog
+from .project import Project
 
 CLIP_DIR = "clips"
 ID_PATTERN = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*")
@@ -54,7 +55,7 @@ def cut(project, src, clip_id, start, end, force=False, confirm=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(f".{clip_id}.tmp.flac")
     try:
-        audio._run([audio.require("ffmpeg"), "-hide_banner", "-nostdin", "-v", "error", "-y",
+        audio.run([audio.require("ffmpeg"), "-hide_banner", "-nostdin", "-v", "error", "-y",
                     "-i", str(src), "-ss", f"{start}", "-to", f"{end}",
                     "-map", "0:a:0", "-c:a", "flac", "-sample_fmt", "s16",
                     "-map_metadata", "-1", str(tmp)], src)
@@ -62,10 +63,7 @@ def cut(project, src, clip_id, start, end, force=False, confirm=None):
     finally:
         tmp.unlink(missing_ok=True)
 
-    base = existing or catalog.Clip(id=clip_id, file=None)
-    _save(project, dataclasses.replace(
-        base, file=pathlib.PurePosixPath(CLIP_DIR, out.name),
-        source=src.name, start=start, end=end))
+    _record(project, existing, clip_id, source=src.name, start=start, end=end)
     return out
 
 
@@ -78,10 +76,8 @@ def register(project, clip_id, source=""):
         raise CutError(f"{path} does not exist; export the clip there first, "
                        f"or give SRC, START and END to cut it")
     existing = _load(project).get(clip_id)
-    base = existing or catalog.Clip(id=clip_id, file=None)
-    _save(project, dataclasses.replace(
-        base, file=pathlib.PurePosixPath(CLIP_DIR, path.name),
-        source=source or (existing.source if existing else ""), start=None, end=None))
+    _record(project, existing, clip_id, source=source or (existing.source if existing else ""),
+            start=None, end=None)
 
 
 def _load(project):
@@ -97,6 +93,14 @@ def _check_overwrite(project, clip_id, force, confirm):
             raise ClipExists(f"clip {clip_id!r} already exists; re-run with FORCE=1 "
                              f"(--force) to overwrite it")
     return existing
+
+
+def _record(project, existing, clip_id, **fields):
+    """Save clip_id's catalog entry pointing at clips/<id>.flac with `fields` set; an
+    `existing` entry keeps every other field (its hand-set gain and note)."""
+    base = existing or catalog.Clip(id=clip_id, file=None)
+    _save(project, dataclasses.replace(
+        base, file=pathlib.PurePosixPath(CLIP_DIR, clip_path(project, clip_id).name), **fields))
 
 
 def _save(project, clip):
@@ -119,8 +123,7 @@ def add_command(sub, common):
 
 
 def _command(args):
-    from . import build
-    project = build.Project(args.root)
+    project = Project(args.root)
     if args.src is None:
         if args.start is not None or args.end is not None:
             raise CutError("START and END need a SRC to cut from")

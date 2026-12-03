@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 import unittest
 
-from ggsounds import audio, build, catalog, cut
+from ggsounds import audio, catalog, cut, project
 
 # Formats found in the user's source folder, with the codec ffmpeg writes them with.
 FORMATS = {
@@ -41,7 +41,7 @@ class CutTest(unittest.TestCase):
         self.sources.mkdir()
         (base / "repo").mkdir()
         (base / "repo/catalog.toml").write_text(HEADER)
-        self.project = build.Project(base / "repo")
+        self.project = project.Project(base / "repo")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -138,7 +138,7 @@ class RegisterTest(unittest.TestCase):
         root = pathlib.Path(self.tmp.name)
         (root / "catalog.toml").write_text(HEADER)
         (root / "clips").mkdir()
-        self.project = build.Project(root)
+        self.project = project.Project(root)
 
     def tearDown(self):
         self.tmp.cleanup()

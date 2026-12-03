@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-from ggsounds import build
+from ggsounds import build, project
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADSHOT_CLIPS = ["aqs_headshot", "aqs_headshot2", "aqs_headshot3", "aqs_headshot4"]
@@ -39,7 +39,7 @@ def make_project(tmp, catalog=CATALOG, mapping=MAPPING):
         shutil.copy(ROOT / f"stock/aqs/{cid[4:]}.wav", root / "stock/aqs")
     (root / "catalog.toml").write_text(catalog)
     (root / "mapping.toml").write_text(mapping)
-    return build.Project(root)
+    return project.Project(root)
 
 
 def tree(path):

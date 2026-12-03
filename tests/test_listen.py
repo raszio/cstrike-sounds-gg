@@ -4,7 +4,7 @@ import pathlib
 import tempfile
 import unittest
 
-from ggsounds import build, listen
+from ggsounds import listen, project
 
 
 class FakeSystem:
@@ -63,7 +63,7 @@ class FindTest(unittest.TestCase):
         (root / "dist/sound/gg").mkdir(parents=True)
         (root / "dist/sound/gg/faaah_0a1b2c.wav").write_bytes(b"wav")
         (root / "dist/sound/gg/faaah_2_ffffff.wav").write_bytes(b"wav")
-        self.project = build.Project(root)
+        self.project = project.Project(root)
 
     def tearDown(self):
         self.tmp.cleanup()

@@ -40,7 +40,7 @@ def require(tool):
 
 def duration(src):
     """Length of an audio file in seconds, via ffprobe."""
-    out = _run([require("ffprobe"), "-v", "error", "-show_entries", "format=duration",
+    out = run([require("ffprobe"), "-v", "error", "-show_entries", "format=duration",
                 "-of", "default=noprint_wrappers=1:nokey=1", str(src)], src)
     return float(out.stdout.strip())
 
@@ -70,7 +70,7 @@ def render(src, gain_db=0.0):
     ])
     with tempfile.TemporaryDirectory() as tmp:
         out = pathlib.Path(tmp) / "out.wav"
-        _run([ffmpeg, "-hide_banner", "-nostdin", "-v", "error", "-i", str(src),
+        run([ffmpeg, "-hide_banner", "-nostdin", "-v", "error", "-i", str(src),
               "-af", filters, "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le",
               "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact",
               "-f", "wav", str(out)], src)
@@ -83,7 +83,7 @@ _PREPARE = ["aformat=channel_layouts=mono", f"aresample={SAMPLE_RATE}"]
 
 def _measure(ffmpeg, src):
     """Integrated loudness (LUFS) and true peak (dBTP) of the prepared clip, via ebur128."""
-    result = _run([ffmpeg, "-hide_banner", "-nostdin", "-nostats", "-i", str(src),
+    result = run([ffmpeg, "-hide_banner", "-nostdin", "-nostats", "-i", str(src),
                    "-af", ",".join(_PREPARE + ["ebur128=peak=true:framelog=quiet"]),
                    "-f", "null", "-"], src)
     summary = result.stderr[result.stderr.rindex("Summary:"):]
@@ -92,7 +92,8 @@ def _measure(ffmpeg, src):
     return loudness, peak
 
 
-def _run(cmd, src):
+def run(cmd, src):
+    """Run an ffmpeg/ffprobe command line; raise RenderError naming `src` if it fails."""
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         raise RenderError(f"{pathlib.Path(cmd[0]).name} failed on {src}:\n{result.stderr.strip()}")

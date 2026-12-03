@@ -4,16 +4,14 @@
 `write(project, files)` puts it on disk. `build(project)` does both.
 """
 
-import dataclasses
 import hashlib
 import io
-import pathlib
 import sys
 import wave
 
 from . import aqsini, audio, catalog, mapping
+from .project import SOUND_SUBDIR, Project
 
-SOUND_SUBDIR = "gg"  # under sound/; also the prefix of every path written into AQS.ini
 INI_PATH = "addons/amxmodx/configs/AQS.ini"
 HASH_LENGTH = 6
 MAX_SOUND_PATH = 64  # GoldSrc limit, counted relative to sound/
@@ -23,32 +21,6 @@ MAX_SECONDS = {"kill": 2.5, "round": 6.0}  # per mapping.KINDS; longer clips get
 
 class BuildError(Exception):
     """The catalog or mapping is wrong; the message lists every problem found."""
-
-
-@dataclasses.dataclass(frozen=True)
-class Project:
-    """Where a project's inputs and output live. All paths derive from the root."""
-
-    root: pathlib.Path
-
-    def __post_init__(self):
-        object.__setattr__(self, "root", pathlib.Path(self.root))
-
-    @property
-    def catalog(self):
-        return self.root / "catalog.toml"
-
-    @property
-    def mapping(self):
-        return self.root / "mapping.toml"
-
-    @property
-    def template(self):
-        return self.root / "template/AQS.ini"
-
-    @property
-    def dist(self):
-        return self.root / "dist"
 
 
 def wav_name(clip_id, wav_bytes):
@@ -151,10 +123,9 @@ def validate(events, clips):
 
 def write(project, files):
     """Write `files` into dist/, removing any other file in dist/sound/gg/."""
-    sound_dir = project.dist / "sound" / SOUND_SUBDIR
-    if sound_dir.is_dir():
+    if project.sound_dir.is_dir():
         keep = {project.dist / rel for rel in files}
-        for old in sound_dir.iterdir():
+        for old in project.sound_dir.iterdir():
             if old not in keep:
                 old.unlink()
     for rel, data in files.items():
@@ -188,3 +159,31 @@ def check(project):
         elif actual[rel].read_bytes() != expected[rel]:
             problems.append(f"stale: dist/{rel}")
     return problems
+
+
+def add_command(sub, common):
+    """`build` and `check`: the commands behind make build and make check."""
+    sub.add_parser("build", parents=[common], help="build dist/ from catalog.toml and "
+                   "mapping.toml").set_defaults(func=_build_command)
+    sub.add_parser("check", parents=[common], help="fail if dist/ differs from what build "
+                   "would produce").set_defaults(func=_check_command)
+
+
+def _build_command(args):
+    project = Project(args.root)
+    files = build(project)
+    wavs = sum(1 for rel in files if rel.endswith(".wav"))
+    print(f"built {wavs} WAVs and {INI_PATH} into {project.dist}")
+
+
+def _check_command(args):
+    problems = check(Project(args.root))
+    if not problems:
+        print("dist/ is up to date")
+        return 0
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    print("dist/ does not match catalog.toml and mapping.toml: run `make build` and commit dist/"
+          " (`make build` only clears dist/sound/gg/; delete other leftovers by hand)",
+          file=sys.stderr)
+    return 1

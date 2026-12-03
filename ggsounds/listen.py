@@ -4,7 +4,8 @@ import pathlib
 import shutil
 import subprocess
 
-from . import build, catalog
+from . import catalog
+from .project import Project
 
 # (program, arguments before the file, plays only WAV). First one installed wins.
 PLAYERS = [
@@ -26,7 +27,7 @@ class NoPlayer(ListenError):
 def find(project, clip_id, built=False):
     """Path of the clip's file from the catalog, or of its built WAV in dist/ if `built`."""
     if built:
-        matches = sorted((project.dist / "sound" / build.SOUND_SUBDIR).glob(f"{clip_id}_*.wav"))
+        matches = sorted(project.sound_dir.glob(f"{clip_id}_*.wav"))
         matches = [p for p in matches if p.stem.rsplit("_", 1)[0] == clip_id]
         if not matches:
             raise ListenError(f"no built WAV for {clip_id!r} in {project.dist}; is it mapped "
@@ -69,7 +70,7 @@ def add_command(sub, common):
 
 
 def _command(args):
-    path = find(build.Project(args.root), args.id, built=args.built)
+    path = find(Project(args.root), args.id, built=args.built)
     print(f"playing {path}")
     try:
         play(path)

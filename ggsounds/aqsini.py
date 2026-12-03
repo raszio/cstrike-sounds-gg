@@ -29,13 +29,9 @@ def set_streaks(text, levels):
     1..n in order of kills. A level whose kills already appear in the template keeps that
     template level's lines (message, commented alternatives) with only its number, sound and
     (if given) message changed; a new level gets two fresh lines and, with no message, an
-    empty one. Raises ValueError if two levels have the same kills.
+    empty one. The kills must all differ (build.validate checks that).
     """
     levels = sorted(levels, key=lambda level: level[0])
-    kills = [k for k, _, _ in levels]
-    duplicates = sorted({k for k in kills if kills.count(k) > 1})
-    if duplicates:
-        raise ValueError(f"more than one killstreak level for REQUIREDKILLS {duplicates}")
     starts = list(_LEVEL.finditer(text))
     if not starts:
         raise TemplateError("AQS.ini template has no killstreak level lines")

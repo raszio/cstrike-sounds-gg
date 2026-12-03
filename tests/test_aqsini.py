@@ -119,10 +119,6 @@ class SetStreaksTest(unittest.TestCase):
         self.assertIn("SOUND = 10 REQUIREDKILLS 13 =   c.wav\nSOUND = 10 MESSAGE @            n\n",
                       out)
 
-    def test_two_levels_with_the_same_kills_is_an_error(self):
-        with self.assertRaisesRegex(ValueError, "3"):
-            aqsini.set_streaks(STREAKS, [(3, "a", None), (3, "b", None)])
-
 
 class SoundListTest(unittest.TestCase):
     def test_joins_paths_the_way_the_template_does(self):
