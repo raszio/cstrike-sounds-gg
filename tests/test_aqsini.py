@@ -48,6 +48,82 @@ class SetValueTest(unittest.TestCase):
             aqsini.set_value(TEMPLATE + "HEADSHOT SOUNDS = again\n", "HEADSHOT SOUNDS", "x")
 
 
+STREAKS = (
+    "; SOUND = {soundnumber} REQUIREDKILLS {kills} =   {sound}\n"
+    "\n"
+    "SOUND = 1 REQUIREDKILLS 3 =     quake_sounds/triplekill.wav\n"
+    "SOUND = 1 MESSAGE @             %s is on TRIPLE KILL!\n"
+    "\n"
+    "#                               quake_sounds/quadrakill.wav\n"
+    "\n"
+    "SOUND = 2 REQUIREDKILLS 5 =     quake_sounds/multikill.wav\n"
+    "SOUND = 2 MESSAGE @             %s is on MULTI KILL!\n"
+    "\n"
+    "SOUND = 3 REQUIREDKILLS 6 =     quake_sounds/rampage.wav\n"
+    "SOUND = 3 MESSAGE @             %s is on RAMPAGE!\n"
+    "#                               quake_sounds/rampage2.wav\n"
+    "\n"
+    "# IF YOU WANNA ADD ANOTHER K. STREAK SOUND\n"
+)
+
+
+class SetStreaksTest(unittest.TestCase):
+    def test_same_levels_change_only_sound_and_given_message(self):
+        out = aqsini.set_streaks(STREAKS, [(3, "gg/a.wav", None), (5, "gg/b.wav", "%s x5"),
+                                           (6, "gg/c.wav", None)])
+        self.assertEqual(out, STREAKS
+                         .replace("quake_sounds/triplekill.wav", "gg/a.wav")
+                         .replace("quake_sounds/multikill.wav", "gg/b.wav")
+                         .replace("%s is on MULTI KILL!", "%s x5")
+                         .replace("quake_sounds/rampage.wav", "gg/c.wav"))
+
+    def test_levels_are_numbered_without_gaps_in_order_of_kills(self):
+        out = aqsini.set_streaks(STREAKS, [(6, "gg/c.wav", None), (3, "gg/a.wav", None)])
+        self.assertEqual(out, (
+            "; SOUND = {soundnumber} REQUIREDKILLS {kills} =   {sound}\n"
+            "\n"
+            "SOUND = 1 REQUIREDKILLS 3 =     gg/a.wav\n"
+            "SOUND = 1 MESSAGE @             %s is on TRIPLE KILL!\n"
+            "\n"
+            "#                               quake_sounds/quadrakill.wav\n"
+            "\n"
+            "SOUND = 2 REQUIREDKILLS 6 =     gg/c.wav\n"
+            "SOUND = 2 MESSAGE @             %s is on RAMPAGE!\n"
+            "#                               quake_sounds/rampage2.wav\n"
+            "\n"
+            "# IF YOU WANNA ADD ANOTHER K. STREAK SOUND\n"
+        ))
+
+    def test_a_new_level_is_inserted_in_order_with_its_message(self):
+        out = aqsini.set_streaks(STREAKS, [(3, "gg/a.wav", None), (4, "gg/q.wav", "%s QUAD"),
+                                           (5, "gg/b.wav", None), (6, "gg/c.wav", None)])
+        self.assertIn(
+            "SOUND = 1 MESSAGE @             %s is on TRIPLE KILL!\n"
+            "\n"
+            "#                               quake_sounds/quadrakill.wav\n"
+            "\n"
+            "SOUND = 2 REQUIREDKILLS 4 =     gg/q.wav\n"
+            "SOUND = 2 MESSAGE @             %s QUAD\n"
+            "\n"
+            "SOUND = 3 REQUIREDKILLS 5 =     gg/b.wav\n"
+            "SOUND = 3 MESSAGE @             %s is on MULTI KILL!\n"
+            "\n"
+            "SOUND = 4 REQUIREDKILLS 6 =     gg/c.wav\n", out)
+
+    def test_renumbering_keeps_the_value_column(self):
+        text = "SOUND = 9 REQUIREDKILLS 12 =    a.wav\nSOUND = 9 MESSAGE @             m\n"
+        out = aqsini.set_streaks(text, [(12, "b.wav", None), (13, "c.wav", "n"),
+                                        (2, "z.wav", "y"), (3, "y.wav", "y"), (4, "x.wav", "x"),
+                                        (5, "w.wav", "w"), (6, "v.wav", "v"), (7, "u.wav", "u"),
+                                        (8, "t.wav", "t"), (9, "s.wav", "s")])
+        self.assertIn("SOUND = 10 REQUIREDKILLS 13 =   c.wav\nSOUND = 10 MESSAGE @            n\n",
+                      out)
+
+    def test_two_levels_with_the_same_kills_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "3"):
+            aqsini.set_streaks(STREAKS, [(3, "a", None), (3, "b", None)])
+
+
 class SoundListTest(unittest.TestCase):
     def test_joins_paths_the_way_the_template_does(self):
         self.assertEqual(aqsini.sound_list(["gg/a.wav", "gg/b.wav"]), "gg/a.wav , gg/b.wav")

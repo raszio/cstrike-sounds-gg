@@ -50,7 +50,7 @@ def render(project):
     """Return the complete dist/ contents as {posix path relative to dist/: bytes}."""
     clips = catalog.load(project.catalog)
     events = mapping.load(project.mapping)
-    ini = project.template.read_bytes().decode("utf-8")
+    template = project.template.read_bytes().decode("utf-8")
     files = {}
     sound_paths = {}  # clip ID -> path relative to sound/
     for event in events:
@@ -60,10 +60,28 @@ def render(project):
                 wav = audio.render(project.root / clip.file, gain_db=clip.gain)
                 sound_paths[cid] = f"{SOUND_SUBDIR}/{wav_name(cid, wav)}"
                 files[f"sound/{sound_paths[cid]}"] = wav
-        value = aqsini.sound_list([sound_paths[cid] for cid in event.clips])
-        ini = aqsini.set_value(ini, event.sound_key, value)
-    files[INI_PATH] = ini.encode("utf-8")
+    files[INI_PATH] = render_ini(template, events, sound_paths).encode("utf-8")
     return files
+
+
+def render_ini(template, events, sound_paths):
+    """Return the AQS.ini text: `template` with every mapped event's sound and message lines set.
+
+    `sound_paths` maps each clip ID to its path relative to sound/.
+    """
+    ini = template
+    streaks = []
+    for event in events:
+        value = aqsini.sound_list([sound_paths[cid] for cid in event.clips])
+        if event.is_streak:
+            streaks.append((event.kills, value, event.message))
+            continue
+        ini = aqsini.set_value(ini, event.sound_key, value)
+        for key, text in (event.message or {}).items():
+            ini = aqsini.set_value(ini, key, text)
+    if streaks:
+        ini = aqsini.set_streaks(ini, streaks)
+    return ini
 
 
 def write(project, files):
