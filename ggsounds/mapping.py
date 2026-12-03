@@ -11,6 +11,7 @@ class Event:
     clips: tuple[str, ...]  # clip IDs; AQS picks one at random
     trigger: str = ""
     hears: str = ""
+    kind: str = ""  # "kill" or "round"; empty lets the build decide (build.ROUND_EVENT_KEYS)
 
 
 def load(path):
@@ -27,4 +28,5 @@ def parse(entry):
         clips=tuple(entry.get("clips", [])),
         trigger=entry.get("trigger", ""),
         hears=entry.get("hears", ""),
+        kind=entry.get("kind", ""),
     )

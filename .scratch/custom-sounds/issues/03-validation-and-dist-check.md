@@ -12,9 +12,9 @@ over from an earlier build.
 
 **Status:** ready-for-agent
 
-- [ ] A clip ID that doesn't exist fails the build and names the event and the ID
-- [ ] More than one clip on a killstreak level fails the build
-- [ ] A sound path (relative to `sound/`) over 64 characters fails the build
-- [ ] Too-long clips give a warning showing the event, the clip and its duration
-- [ ] Each event is labelled kill or round once, in the mapping or in the build's event list, not decided ad hoc
-- [ ] `make check` exits non-zero on a stale, missing or leftover file in `dist/`, and zero after a fresh build
+- [x] A clip ID that doesn't exist fails the build and names the event and the ID
+- [x] More than one clip on a killstreak level fails the build
+- [x] A sound path (relative to `sound/`) over 64 characters fails the build
+- [x] Too-long clips give a warning showing the event, the clip and its duration
+- [x] Each event is labelled kill or round once, in the mapping or in the build's event list, not decided ad hoc
+- [x] `make check` exits non-zero on a stale, missing or leftover file in `dist/`, and zero after a fresh build
