@@ -1,10 +1,11 @@
 # Which clips play on which AQS event, in the order events happen in a round.
 #
-# Every entry is an [[event]]:
+# Every entry is an [[event]]; name, kind and clips are required:
 #
 #   name          a label for the event (free text)
-#   kind          "kill" (plays on a kill) or "round" (round start, round end, last man standing);
-#                 decides the clip-length warning in `make check`
+#   kind          "kill" (plays on a kill) or "round" (round start, flawless victory, hat-trick,
+#                 last man standing); decides the clip-length warning in `make build` (over
+#                 2.5 s for a kill event, over 6 s for a round event)
 #   trigger       when it plays, in plain English
 #   hears         who hears it (from AQS.ini settings and the AQS source at the pinned commit)
 #   clips         clip IDs from catalog.toml. AQS picks one at random. [] keeps the event and its
