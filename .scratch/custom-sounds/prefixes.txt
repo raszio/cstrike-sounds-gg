@@ -1,0 +1,37 @@
+# Clip prefixes: replace each ? with gg or meme, then tell Claude it's done.
+# The clip is renamed to gg_<id> or meme_<id> everywhere (clips/, catalog.toml,
+# mapping.toml) and dist/ is rebuilt. Leave ? to keep a clip's current name.
+# Stock aqs_* clips are not listed and keep their names.
+#
+# prefix  clip                       plays on
+?       airhorn_mlg                (nothing)
+?       airhorn_mlg_triple         IMPRESSIVE
+?       bambam_hora_do_show        ROUND START
+?       bambam_quero_esse_treze    ULTRA KILL
+?       bolsonaro_acabou_porra     FLAWLESS VICTORY
+?       bolsonaro_risada           KNIFE
+?       bom_dia_hadouken           ROUND START
+?       ce_vai_sentar_na_cabeca    TEAM KILL
+?       corte_rapido               KNIFE
+?       delicia_friboi             KNIFE
+?       dragonforce                GRENADE
+?       faaah                      HEADSHOT
+?       faz_o_l                    HEADSHOT
+?       fracassado                 DOUBLE KILL
+?       fuz_ro_da                  GRENADE
+?       hasbulla_marakate          REVENGE
+?       hello_its_john_cena        OWNAGE
+?       iwbtg_game_over            SUICIDE
+?       jingle_cokigel             TRIPLE KILL
+?       john_cenaaaa               DOMINATING
+?       lima_durodano              (nothing)
+?       lima_mama_me_olhando       RAMPAGE
+?       lula_chupa_cana_doce       (nothing)
+?       lulu_fodasse               FIRST BLOOD
+?       mario_fanfare              FLAWLESS VICTORY
+?       mini_mestre_quarta_pesado  MULTI KILL, FLAWLESS VICTORY
+?       negoes_do_caixao           REVENGE
+?       puddi_puddi                TEAM KILL
+?       risada_afobado             KILLING SPREE
+?       risada_lele                KNIFE
+?       seinfeld_bass_riff         DOUBLE KILL
