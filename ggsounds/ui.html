@@ -90,6 +90,19 @@
   .chip button.x:hover { color: var(--bad); }
   .chip.playing { border-color: var(--accent); }
   .add select { max-width: 200px; }
+  #events { display: grid; grid-template-columns: 1fr 270px; gap: 20px; align-items: start; }
+  #usage { padding: 6px 6px 10px; max-height: calc(100vh - 110px); overflow: auto; position: sticky; top: 72px; font-size: 13px; }
+  #usage h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim);
+              margin: 10px 8px 6px; font-weight: 600; }
+  #usage label { display: flex; gap: 6px; align-items: center; margin: 4px 8px 0; color: var(--dim); cursor: pointer; }
+  #usage .u { display: flex; align-items: center; gap: 2px; border-radius: 6px; }
+  #usage .u:hover { background: var(--panel2); }
+  #usage .u.playing { background: var(--accent-dim); }
+  #usage .u button { background: none; border: 0; color: var(--dim); cursor: pointer; font: inherit; padding: 3px 6px; }
+  #usage .u button:hover { color: var(--text); }
+  #usage .u .name { flex: 1; text-align: left; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 0; }
+  #usage .u .n { color: var(--accent); font-size: 12px; padding-right: 8px; }
+  #usage .none { margin: 2px 8px; }
   #filter { width: 260px; }
   #busy { position: fixed; inset: 0; background: #0009; display: flex; align-items: center; justify-content: center;
           z-index: 10; font-size: 15px; }
@@ -180,11 +193,14 @@
 
   <!-- Events -->
   <section id="events" class="hidden">
+    <div>
     <div class="row" style="margin-bottom:12px">
       <input type="text" id="filter" placeholder="Filter events or clips…">
       <span class="dim">▶ plays the built sound as players hear it. Orange chips are your own clips.</span>
     </div>
     <div class="card" id="eventlist"></div>
+    </div>
+    <aside class="card" id="usage"></aside>
   </section>
 </main>
 
@@ -227,7 +243,7 @@ async function refresh() {
   S = await api("/api/state");
   const custom = Object.keys(S.clips).filter((c) => !c.startsWith("aqs_")).length;
   $("#status").textContent = `${S.events.length} events · ${custom} custom clip${custom === 1 ? "" : "s"}`;
-  renderSources(); renderEventPick(); renderEvents(); updateId();
+  renderSources(); renderEventPick(); renderEvents(); renderUsage(); updateId();
 }
 
 // ---------- tabs ----------
@@ -541,7 +557,7 @@ function renderEvents() {
         ${e.clips.map((c) => `<span class="chip ${c.startsWith("aqs_") ? "" : "custom"}" data-clip="${esc(c)}">
             <button class="play" title="Play">▶</button><span class="mono">${esc(c)}</span>
             <button class="x" title="Remove from ${esc(e.name)}">✕</button></span>`).join("")}
-        <span class="add"><select><option value="">+ add clip…</option>
+        <span class="add" title="${e.kills != null ? "A killstreak level plays one sound: AQS has a single sound per level" : "AQS picks one of these at random"}"><select><option value="">${e.kills != null && e.clips.length ? "↻ replace clip…" : "+ add clip…"}</option>
           ${all.filter((c) => !e.clips.includes(c)).map((c) => `<option>${esc(c)}</option>`).join("")}</select></span>
       </div>
     </div>`).join("") || `<p class="dim" style="padding:16px">Nothing matches.</p>`;
@@ -561,6 +577,32 @@ function renderEvents() {
   });
 }
 $("#filter").addEventListener("input", renderEvents);
+
+// Sidebar: clips no event plays, and clips more than one event plays.
+let usageStock = false; // also list stock aqs_ clips
+function renderUsage() {
+  const uses = {};
+  for (const c of Object.keys(S.clips)) uses[c] = [];
+  for (const e of S.events) for (const c of e.clips) (uses[c] = uses[c] || []).push(e.name);
+  const shown = Object.keys(uses).filter((c) => usageStock || !c.startsWith("aqs_")).sort();
+  const unused = shown.filter((c) => !uses[c].length);
+  const multi = shown.filter((c) => uses[c].length > 1).sort((a, b) => uses[b].length - uses[a].length || a.localeCompare(b));
+  const item = (c, n) => `<div class="u" data-clip="${esc(c)}" title="${esc(n ? uses[c].join(", ") : "on no event")}">
+      <button class="play" title="Play">▶</button>
+      <button class="name mono" title="Show the events with ${esc(c)}">${esc(c)}</button>
+      ${n ? `<span class="n">×${n}</span>` : ""}</div>`;
+  const list = (cs, n) => cs.length ? cs.map((c) => item(c, n && uses[c].length)).join("") : `<p class="dim none">None.</p>`;
+  $("#usage").innerHTML = `
+    <label><input type="checkbox" id="usagestock" ${usageStock ? "checked" : ""}> include stock <span class="mono">aqs_</span> clips</label>
+    <h2>Unused (${unused.length})</h2>${list(unused, false)}
+    <h2>Used more than once (${multi.length})</h2>${list(multi, true)}`;
+  $("#usagestock").onchange = (e) => { usageStock = e.target.checked; renderUsage(); };
+  $("#usage").querySelectorAll(".u").forEach((row) => {
+    const c = row.dataset.clip;
+    row.querySelector(".play").onclick = () => playClip(c, S.clips[c] && S.clips[c].built, row);
+    row.querySelector(".name").onclick = () => { $("#filter").value = c; renderEvents(); };
+  });
+}
 function change(path, body, title) {
   enqueue({ path, body, title, running: "updating the mapping and building…" });
 }

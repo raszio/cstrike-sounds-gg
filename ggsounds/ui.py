@@ -211,12 +211,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return json.dumps(data).encode("utf-8"), "application/json"
 
     def _send(self, status, body, content_type):
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the page went away (reload, tab closed, audio stopped); the change still happened
 
     def log_message(self, format, *args):
         pass  # keep the terminal for errors only
@@ -227,6 +230,16 @@ def make_server(project, source_dir, port=DEFAULT_PORT):
     handler = type("BoundHandler", (Handler,), {"project": project,
                                                 "source_dir": pathlib.Path(source_dir)})
     return http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+
+
+def _warm(project):
+    """Render every mapped clip once, so the first change on the page does not wait for it
+    (build.render_clip keeps the results). Holds the lock: a change made meanwhile waits."""
+    with _lock:
+        try:
+            build.render(project, warn=lambda message: None)
+        except Exception:
+            pass  # the first change will hit and report the same problem
 
 
 def add_command(sub, common):
@@ -249,6 +262,8 @@ def _command(args):
     except OSError as e:
         raise UiError(f"cannot listen on port {args.port} ({e.strerror}); "
                       f"is make ui already running? Or pass PORT=<n>") from e
+    threading.Thread(target=_warm, args=(server.RequestHandlerClass.project,),
+                     daemon=True).start()
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"cstrike-sounds-gg page at {url}  (untrimmed audio from {sources})")
     print("press Ctrl+C to stop")

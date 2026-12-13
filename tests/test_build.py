@@ -96,6 +96,34 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(len(list((project.dist / "sound/gg").iterdir())), 4)
 
 
+class RenderClipCacheTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.clip = pathlib.Path(self.tmp.name) / "clip.wav"
+        shutil.copy(ROOT / "stock/aqs/headshot.wav", self.clip)
+        self.calls = []
+        real = build.audio.render
+        self.addCleanup(setattr, build.audio, "render", real)
+        build.audio.render = lambda path, gain_db: self.calls.append(gain_db) or real(path, gain_db)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_unchanged_file_renders_once(self):
+        first = build.render_clip(self.clip, 0.0)
+        self.assertEqual(build.render_clip(self.clip, 0.0), first)
+        self.assertEqual(self.calls, [0.0])
+
+    def test_new_gain_or_rewritten_file_renders_again(self):
+        build.render_clip(self.clip, 0.0)
+        build.render_clip(self.clip, -3.0)
+        st = self.clip.stat()
+        shutil.copy(ROOT / "stock/aqs/headshot2.wav", self.clip)
+        os.utime(self.clip, ns=(st.st_atime_ns, st.st_mtime_ns + 1))
+        build.render_clip(self.clip, 0.0)
+        self.assertEqual(self.calls, [0.0, -3.0, 0.0])
+
+
 class CliTest(unittest.TestCase):
     def test_missing_ffmpeg_exits_nonzero_with_a_clear_message(self):
         with tempfile.TemporaryDirectory() as tmp:

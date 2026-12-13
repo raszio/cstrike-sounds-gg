@@ -42,6 +42,24 @@ def warn_to_stderr(message):
     print(f"warning: {message}", file=sys.stderr)
 
 
+_rendered = {}  # (path, mtime_ns, size, gain) -> WAV bytes, for long-lived processes (make ui)
+
+
+def render_clip(path, gain_db):
+    """audio.render(path, gain_db), reusing the result while the file is unchanged on disk.
+
+    Rendering is several ffmpeg runs per clip; without this, every change in make ui would
+    re-render every mapped clip. A clip re-cut in place gets a new mtime, so it re-renders."""
+    try:
+        st = path.stat()
+    except OSError:
+        return audio.render(path, gain_db=gain_db)  # let ffmpeg report the missing file
+    key = (str(path.resolve()), st.st_mtime_ns, st.st_size, gain_db)
+    if key not in _rendered:
+        _rendered[key] = audio.render(path, gain_db=gain_db)
+    return _rendered[key]
+
+
 def render(project, warn=warn_to_stderr):
     """Return the complete dist/ contents as {posix path relative to dist/: bytes}.
 
@@ -64,7 +82,7 @@ def render(project, warn=warn_to_stderr):
         for cid in event.clips:
             if cid not in sound_paths:
                 clip = clips[cid]
-                wav = audio.render(project.root / clip.file, gain_db=clip.gain)
+                wav = render_clip(project.root / clip.file, clip.gain)
                 sound_paths[cid] = f"{SOUND_SUBDIR}/{wav_name(cid, wav)}"
                 files[f"sound/{sound_paths[cid]}"] = wav
                 seconds[cid] = wav_seconds(wav)
