@@ -9,7 +9,7 @@
 #   trigger       when it plays, in plain English
 #   hears         who hears it (from AQS.ini settings and the AQS source at the pinned commit)
 #   clips         clip IDs from catalog.toml. AQS picks one at random. [] keeps the event and its
-#                 on-screen text, with no sound. A killstreak level takes exactly one clip.
+#                 on-screen text, with no sound. A killstreak level takes one clip, or [].
 #   message       optional: replaces the on-screen text. Left out, the server's current text
 #                 (quoted in the comment above the entry) stays. AQS fills in %s (see the
 #                 comment for what it stands for). For an event with several message_keys, give
@@ -32,7 +32,7 @@ trigger = "ROUND START: a new round starts (0.1 s into freeze time)"
 hears = "everyone (who has not turned sounds off with /sounds)"
 sound_key = "ROUNDSTART SOUNDS"
 message_keys = ["ROUNDSTART HUDMSG"]
-clips = ["aqs_play", "aqs_preparetofight", "meme_bambam_hora_do_show", "meme_bom_dia_hadouken", "gg_mini_mestre_quarta_pesado"]
+clips = ["aqs_play", "aqs_preparetofight", "meme_bom_dia_hadouken", "gg_mini_mestre_quarta_pesado", "meme_bambam_bora", "meme_bora", "meme_nao_briguem_se_matem"]
 
 # current FIRSTBLOOD HUDMSG: "%s made the FIRST BLOOD!"  (%s = killer)
 # current FIRSTBLOOD HUDMSG KILLER DISCONNECTED: "%s is the FIRST VICTIM!"  (killer left the server; %s = victim)
@@ -43,7 +43,7 @@ trigger = "FIRST BLOOD: the first kill of the round (not suicides or team kills)
 hears = "everyone (who has not turned sounds off with /sounds)"
 sound_key = "FIRSTBLOOD SOUNDS"
 message_keys = ["FIRSTBLOOD HUDMSG", "FIRSTBLOOD HUDMSG KILLER DISCONNECTED"]
-clips = ["gg_lulu_fodasse", "meme_lula_chupa_cana_doce", "gg_risada_afobado"]
+clips = ["gg_lulu_fodasse", "meme_lula_chupa_cana_doce", "gg_risada_afobado", "meme_tada_brass_fanfare"]
 
 # current HEADSHOT HUDMSG: ""  (empty = no text; 1st %s = killer, 2nd %s = victim; shown to everyone)
 [[event]]
@@ -53,7 +53,7 @@ trigger = "HEADSHOT: a kill with a shot to the head (not team kills)"
 hears = "only the killer (HEADSHOT ONLY KILLER = 1)"
 sound_key = "HEADSHOT SOUNDS"
 message_keys = ["HEADSHOT HUDMSG"]
-clips = ["meme_faaah", "meme_faz_o_l", "gg_lima_mama_me_olhando"]
+clips = ["meme_faaah", "meme_faz_o_l", "gg_lima_mama_me_olhando", "meme_daaamn"]
 
 # current KNIFE HUDMSG: "%s SLICED AND DICED %s!"  (1st %s = killer, 2nd %s = victim)
 [[event]]
@@ -63,7 +63,7 @@ trigger = "KNIFE: a kill with the knife (not team kills)"
 hears = "everyone (who has not turned sounds off with /sounds)"
 sound_key = "KNIFE SOUNDS"
 message_keys = ["KNIFE HUDMSG"]
-clips = ["meme_bolsonaro_risada", "meme_corte_rapido", "meme_delicia_friboi", "gg_risada_lele"]
+clips = ["meme_bolsonaro_risada", "meme_corte_rapido", "meme_delicia_friboi", "gg_risada_lele", "meme_aii_aii"]
 
 # current NADE HUDMSG: "%s MADE A PRECISION THROW TO %s"  (1st %s = killer, 2nd %s = victim)
 [[event]]
@@ -73,7 +73,7 @@ trigger = "GRENADE: a kill with a grenade (not team kills)"
 hears = "everyone (who has not turned sounds off with /sounds)"
 sound_key = "NADE SOUNDS"
 message_keys = ["NADE HUDMSG"]
-clips = ["meme_dragonforce", "meme_fuz_ro_da", "meme_seinfeld_bass_riff_78"]
+clips = ["meme_dragonforce", "meme_fuz_ro_da", "meme_seinfeld_bass_riff_78", "meme_explode_explode"]
 
 # current DOUBLEKILL HUDMSG: "WOW, %s made a DOUBLE KILL!"  (%s = killer)
 [[event]]
@@ -83,7 +83,7 @@ trigger = "DOUBLE KILL: two kills within 0.1 s (one shot or one grenade)"
 hears = "everyone (who has not turned sounds off with /sounds)"
 sound_key = "DOUBLEKILL SOUNDS"
 message_keys = ["DOUBLEKILL HUDMSG"]
-clips = ["meme_fracassado", "meme_seinfeld_bass_riff", "meme_seinfeld_bass_riff_84"]
+clips = ["meme_fracassado", "meme_seinfeld_bass_riff", "meme_seinfeld_bass_riff_84", "meme_mata_todo_mundo", "meme_autotune_mermao_na_moral"]
 
 # current REVENGE KILLER MESSAGE: "YOU HAVE PAID %s BACK!"  (shown to the killer; %s = victim)
 # current REVENGE VICTIM MESSAGE: "%s HAS JUST PAID YOU BACK!"  (shown to the victim; %s = killer)
@@ -94,7 +94,7 @@ trigger = "REVENGE: a player kills the player who last killed them (not team kil
 hears = "the killer and the victim (REVENGE ONLY FOR KILLER = 0)"
 sound_key = "REVENGE SOUNDS"
 message_keys = ["REVENGE KILLER MESSAGE", "REVENGE VICTIM MESSAGE"]
-clips = ["meme_hasbulla_marakate", "meme_negoes_do_caixao"]
+clips = ["meme_hasbulla_marakate", "meme_negoes_do_caixao", "meme_lixo_arrombado", "meme_o_golpe_ta_ai_cai_quem_quer"]
 
 # current TEAMKILL HUDMSG: "%s IS SICK!"  (%s = killer)
 [[event]]
@@ -104,7 +104,7 @@ trigger = "TEAM KILL: a player kills a teammate"
 hears = "everyone (who has not turned sounds off with /sounds)"
 sound_key = "TEAMKILL SOUNDS"
 message_keys = ["TEAMKILL HUDMSG"]
-clips = ["meme_puddi_puddi", "meme_ce_vai_sentar_na_cabeca", "meme_bolsonaro_canalhas"]
+clips = ["meme_puddi_puddi", "meme_ce_vai_sentar_na_cabeca", "meme_bolsonaro_canalhas", "meme_bambam_ajuda_maluco_ta_doente", "meme_o_cachorro_do_supremo_xandao"]
 
 # current SUICIDE HUDMSG: "%s KNOWS HOW THE KILL COMMAND WORKS!"  (%s = the player)
 [[event]]
@@ -114,7 +114,7 @@ trigger = "SUICIDE: a player kills themself (kill command, fall damage, own gren
 hears = "everyone (who has not turned sounds off with /sounds)"
 sound_key = "SUICIDE SOUNDS"
 message_keys = ["SUICIDE HUDMSG"]
-clips = ["meme_iwbtg_game_over", "gg_lima_durodano"]
+clips = ["meme_iwbtg_game_over", "gg_lima_durodano", "meme_carai_eu_sou_um_merda", "meme_tava_bom_agora_parece_que_piorou", "meme_deu_errado"]
 
 # current text: "%s is on TRIPLE KILL!"  (%s = killer)
 [[event]]
@@ -204,7 +204,7 @@ kind = "kill"
 trigger = "KILLSTREAK: 13 kills in a row without dying (streaks carry over between rounds)"
 hears = "everyone (who has not turned sounds off with /sounds)"
 kills = 13
-clips = ["meme_bambam_quero_esse_treze"]
+clips = []
 
 # current text: "%s has an EAGLE EYE!"
 [[event]]
@@ -368,7 +368,7 @@ trigger = "LAST MAN STANDING: a player becomes the last one alive in their team 
 hears = "only that player (TLMSTANDING GUY ONLY = 1)"
 sound_key = "TLMSTANDING SOUNDS"
 message_keys = ["TLMSTANDING TEAM HUDMSG", "TLMSTANDING SELF HUDMSG"]
-clips = ["aqs_youarethelastmanstanding", "aqs_iamtheoneandonly"]
+clips = ["aqs_youarethelastmanstanding", "aqs_iamtheoneandonly", "song_rihanna_only_girl"]
 
 # current FLAWLESS VICTORY HUDMSG: "FLAWLESS %s VICTORY!"  (%s = team name)
 [[event]]
@@ -378,7 +378,7 @@ trigger = "FLAWLESS VICTORY: round end, the winning team (2+ players) lost nobod
 hears = "everyone (who has not turned sounds off with /sounds)"
 sound_key = "FLAWLESS SOUNDS"
 message_keys = ["FLAWLESS VICTORY HUDMSG"]
-clips = ["meme_bolsonaro_acabou_porra", "meme_mario_fanfare"]
+clips = ["meme_bolsonaro_acabou_porra", "meme_mario_fanfare", "meme_todo_mundo_se_fudeu"]
 
 # current HATTRICK HUDMSG: "%s WAS UNREAL THIS ROUND!"  (%s = that player)
 [[event]]

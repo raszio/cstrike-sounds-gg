@@ -630,3 +630,129 @@ source = "meme_seinfeld_bass_riff_84.mp3"
 start = 0.05
 end = 2.97
 gain = 4.0
+
+[clip.meme_aii_aii]
+file = "clips/meme_aii_aii.flac"
+source = "meme_aii_aii.mp3"
+start = 0.25
+end = 1.35
+gain = 4.0
+
+[clip.meme_autotune_mermao_na_moral]
+file = "clips/meme_autotune_mermao_na_moral.flac"
+source = "meme_autotune_mermao_na_moral.mp3"
+start = 0.0
+end = 1.21
+gain = 4.0
+
+[clip.meme_bambam_ajuda_maluco_ta_doente]
+file = "clips/meme_bambam_ajuda_maluco_ta_doente.flac"
+source = "meme_bambam_ajuda_maluco_ta_doente.mp3"
+start = 0.05
+end = 2.46
+gain = 4.0
+
+[clip.meme_bora]
+file = "clips/meme_bora.flac"
+source = "meme_bora.mp3"
+start = 0.0
+end = 0.84
+gain = 4.0
+
+[clip.meme_deu_errado]
+file = "clips/meme_deu_errado.flac"
+source = "meme_deu_errado.mp3"
+start = 0.0
+end = 3.11
+gain = 4.0
+
+[clip.meme_explode_explode]
+file = "clips/meme_explode_explode.flac"
+source = "meme_explode_explode.mp3"
+start = 0.24
+end = 2.25
+gain = 4.0
+
+[clip.meme_lixo_arrombado]
+file = "clips/meme_lixo_arrombado.flac"
+source = "meme_lixo_arrombado.mp3"
+start = 0.11
+end = 1.8
+gain = 4.0
+
+[clip.meme_mata_todo_mundo]
+file = "clips/meme_mata_todo_mundo.flac"
+source = "meme_mata_todo_mundo.mp3"
+start = 0.26
+end = 3.3
+gain = 4.0
+
+[clip.meme_nao_briguem_se_matem]
+file = "clips/meme_nao_briguem_se_matem.flac"
+source = "meme_nao_briguem_se_matem.mp3"
+start = 0.0
+end = 1.49
+gain = 4.0
+
+[clip.meme_o_cachorro_do_supremo_xandao]
+file = "clips/meme_o_cachorro_do_supremo_xandao.flac"
+source = "meme_o_cachorro_do_supremo_xandao.mp3"
+start = 0.0
+end = 3.72
+gain = 4.0
+
+[clip.meme_o_golpe_ta_ai_cai_quem_quer]
+file = "clips/meme_o_golpe_ta_ai_cai_quem_quer.flac"
+source = "meme_o_golpe_ta_ai_cai_quem_quer.mp3"
+start = 0.0
+end = 3.9
+gain = 4.0
+
+[clip.meme_tada_brass_fanfare]
+file = "clips/meme_tada_brass_fanfare.flac"
+source = "meme_tada_brass_fanfare.mp3"
+start = 0.25
+end = 1.5
+gain = 4.0
+
+[clip.meme_tava_bom_agora_parece_que_piorou]
+file = "clips/meme_tava_bom_agora_parece_que_piorou.flac"
+source = "meme_tava_bom_agora_parece_que_piorou.mp3"
+start = 0.0
+end = 3.14
+gain = 4.0
+
+[clip.meme_todo_mundo_se_fudeu]
+file = "clips/meme_todo_mundo_se_fudeu.flac"
+source = "meme_todo_mundo_se_fudeu.mp3"
+start = 0.0
+end = 1.58
+gain = 4.0
+
+[clip.song_rihanna_only_girl]
+file = "clips/song_rihanna_only_girl.flac"
+source = "song_rihanna_only_girl.mp3"
+start = 0.0
+end = 5.84
+gain = 4.0
+
+[clip.meme_bambam_bora]
+file = "clips/meme_bambam_bora.flac"
+source = "meme_bambam_bora.mp3"
+start = 0.07
+end = 1.15
+gain = 4.0
+
+[clip.meme_carai_eu_sou_um_merda]
+file = "clips/meme_carai_eu_sou_um_merda.flac"
+source = "meme_carai_eu_sou_um_merda.mp3"
+start = 0.18
+end = 2.25
+gain = 4.0
+
+[clip.meme_daaamn]
+file = "clips/meme_daaamn.flac"
+source = "meme_daaamn.mp3"
+start = 0.0
+end = 1.97
+gain = 4.0

@@ -82,7 +82,7 @@ every field; the ones you edit:
 - `trigger`: when the event plays. `hears`: who hears it. Both are notes, for reading.
 - `clips`: clip IDs from `catalog.toml`. With several, AQS picks one at random each time.
   `[]` keeps the event and its on-screen text with no sound.
-- Killstreak levels (`kills = n`) take exactly **one** clip each. Add or remove levels freely;
+- Killstreak levels (`kills = n`) take **one** clip each, or `[]` for a silent level. Add or remove levels freely;
   the build renumbers them.
 - `message`: optional new on-screen text; left out, the server's current text (quoted above each
   entry) stays.

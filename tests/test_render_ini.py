@@ -152,9 +152,10 @@ class StockMappingTest(unittest.TestCase):
                 self.assertTrue(e.trigger)
                 self.assertTrue(e.hears)
                 self.assertIn(e.kind, mapping.KINDS)
-                self.assertTrue(e.clips)
                 if e.is_streak:
-                    self.assertEqual(len(e.clips), 1)
+                    self.assertLessEqual(len(e.clips), 1)  # [] = a silent level
+                else:
+                    self.assertTrue(e.clips)
 
     def test_changing_one_entry_changes_only_its_lines(self):
         paths = dict(self.paths, x="gg/x_000000.wav")
