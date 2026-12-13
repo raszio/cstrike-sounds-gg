@@ -7,7 +7,26 @@ says where each file goes.
 Needs Python 3.11+, ffmpeg/ffprobe, and an audio player for `make listen` (ffplay, mpv, paplay
 or aplay).
 
-## Add a sound
+## Add a sound in the browser
+
+```sh
+make ui
+```
+
+This opens a page on your computer (http://127.0.0.1:8765, stop it with Ctrl+C). It lists the
+untrimmed files in `~/Downloads/gg_cs` (another folder: `make ui SOURCES=<folder>`).
+
+1. **Cut a clip** tab: pick a file, drag over the waveform to select the part you want, and press
+   Space to hear it. Drag the orange edges or use the −/+ buttons to fine-tune; scroll to zoom.
+2. Name the clip, tick the events it should play on, and press **Save clip and build**. The page
+   cuts the clip, adds it to those events in `mapping.toml` and runs `make build`.
+3. **Events** tab: every event with its clips. ▶ plays the built sound, ✕ takes a clip off an
+   event, and "+ add clip" puts any existing clip on it. Each change rebuilds.
+4. Commit in the terminal when you're happy (step 6 below).
+
+The page does the same as the steps below; use whichever you prefer.
+
+## Add a sound from the terminal
 
 Keep untrimmed audio outside the repo (e.g. `~/Downloads/gg_cs/`); only trimmed clips are committed.
 
@@ -93,3 +112,4 @@ compares bytes, so a different ffmpeg version can make every WAV look stale.
 | `make build` | render `dist/sound/gg/` and `dist/addons/amxmodx/configs/AQS.ini` |
 | `make check` | fail if `dist/` is out of date |
 | `make test` | run the tests |
+| `make ui [SOURCES=<folder>] [PORT=<n>]` | open the page to cut, assign and preview clips |

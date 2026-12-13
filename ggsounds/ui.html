@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cstrike-sounds-gg</title>
+<style>
+  :root {
+    --bg: #14161a; --panel: #1c1f25; --panel2: #23272f; --line: #2f343d;
+    --text: #e6e8eb; --dim: #9aa1ab; --accent: #f0a63a; --accent-dim: #f0a63a33;
+    --ok: #5fbf7a; --warn: #e8c24a; --bad: #e5606a; --wave: #6f7a8a;
+    --radius: 8px;
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 24px; padding: 12px 20px;
+           border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .02em; }
+  nav button { background: none; border: 0; color: var(--dim); padding: 6px 2px; margin-right: 16px;
+               font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+  nav button.on { color: var(--text); border-color: var(--accent); }
+  #status { margin-left: auto; color: var(--dim); font-size: 13px; }
+  main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+  .hidden { display: none !important; }
+  button.btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+               border-radius: var(--radius); padding: 6px 12px; font: inherit; cursor: pointer; }
+  button.btn:hover:not(:disabled) { border-color: var(--dim); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); color: #1a1205; border-color: var(--accent); font-weight: 600; }
+  input[type=text], input[type=number], select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+    padding: 6px 8px; font: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--accent-dim); border-color: var(--accent); }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .dim { color: var(--dim); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+
+  /* Cut tab */
+  #cut { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; }
+  #sources { padding: 6px; max-height: calc(100vh - 110px); overflow: auto; position: sticky; top: 72px; }
+  #sources h2, .section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+                              color: var(--dim); margin: 6px 8px 8px; font-weight: 600; }
+  #sources button { display: block; width: 100%; text-align: left; background: none; border: 0;
+                    color: var(--text); padding: 6px 8px; border-radius: 6px; font: inherit; cursor: pointer;
+                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sources button:hover { background: var(--panel2); }
+  #sources button.on { background: var(--accent-dim); color: var(--accent); }
+  .section { padding: 16px; margin-bottom: 16px; }
+  #empty { padding: 60px 20px; text-align: center; }
+  #wavewrap { position: relative; margin: 8px 0 4px; user-select: none; }
+  #wave { width: 100%; height: 170px; display: block; background: var(--bg); border-radius: 6px;
+          cursor: crosshair; }
+  #ruler { width: 100%; height: 18px; display: block; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .row + .row { margin-top: 10px; }
+  .field { display: flex; align-items: center; gap: 6px; }
+  .field input[type=number] { width: 90px; }
+  .nudge { padding: 4px 7px !important; font-size: 12px; }
+  #length { font-weight: 600; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px;
+        font-size: 12px; font-family: inherit; }
+  #clipid { width: 280px; }
+  #eventpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; }
+  #eventpick h3 { grid-column: 1 / -1; font-size: 12px; color: var(--dim); margin: 10px 0 2px; font-weight: 600; }
+  #eventpick label { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; cursor: pointer; }
+  #eventpick small { color: var(--dim); }
+  .notice { padding: 10px 14px; border-radius: var(--radius); margin-top: 12px; border: 1px solid; }
+  .notice.ok { border-color: #5fbf7a55; background: #5fbf7a14; color: var(--text); }
+  .notice.warn { border-color: #e8c24a55; background: #e8c24a14; color: var(--text); }
+  .notice.bad { border-color: #e5606a55; background: #e5606a14; color: var(--text); }
+  .notice ul { margin: 6px 0 0; padding-left: 20px; }
+
+  /* Events tab */
+  .event { padding: 12px 16px; display: grid; grid-template-columns: 200px 1fr; gap: 4px 20px; }
+  .event + .event { border-top: 1px solid var(--line); }
+  .event .name { font-weight: 600; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px;
+           background: var(--panel2); color: var(--dim); margin-left: 6px; font-weight: 500; }
+  .event .meta { grid-column: 1; color: var(--dim); font-size: 12px; }
+  .event .clips { grid-column: 2; grid-row: 1 / span 3; display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+  .chip { display: inline-flex; align-items: center; background: var(--panel2); border: 1px solid var(--line);
+          border-radius: 16px; overflow: hidden; }
+  .chip.custom { border-color: #f0a63a66; }
+  .chip span { padding: 3px 8px; }
+  .chip button { background: none; border: 0; color: var(--dim); padding: 3px 8px; cursor: pointer; font: inherit; }
+  .chip button:hover { color: var(--text); background: var(--line); }
+  .chip button.x:hover { color: var(--bad); }
+  .chip.playing { border-color: var(--accent); }
+  .add select { max-width: 200px; }
+  #filter { width: 260px; }
+  #busy { position: fixed; inset: 0; background: #0009; display: flex; align-items: center; justify-content: center;
+          z-index: 10; font-size: 15px; }
+  #busy div { background: var(--panel); border: 1px solid var(--line); padding: 18px 26px; border-radius: var(--radius); }
+  /* Background jobs: saves and mapping changes run one at a time while you keep working */
+  #jobs { position: fixed; right: 16px; bottom: 16px; width: 400px; max-height: 60vh; overflow: auto; z-index: 5;
+          background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 12px 12px;
+          box-shadow: 0 6px 24px #0008; font-size: 13px; }
+  #jobs .notice { margin-top: 8px; padding: 8px 10px; }
+  #jobs .notice.pending { border-color: var(--line); background: var(--panel2); }
+  #jobs .head { display: flex; gap: 8px; align-items: baseline; }
+  #jobs .head b { flex: 1; overflow-wrap: anywhere; }
+  #jobs .head button { background: none; border: 0; color: var(--dim); cursor: pointer; font: inherit; padding: 0 2px; }
+  #jobs .head button:hover { color: var(--text); }
+  #jobs .foot { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>cstrike-sounds-gg</h1>
+  <nav>
+    <button data-tab="cut" class="on">Cut a clip</button>
+    <button data-tab="events">Events</button>
+  </nav>
+  <div id="status"></div>
+</header>
+
+<main>
+  <!-- Cut a clip -->
+  <section id="cut">
+    <div id="sources" class="card"><h2>Untrimmed audio</h2><div id="sourcelist"></div></div>
+    <div>
+      <div id="empty" class="card dim">Pick a file on the left to see its waveform.</div>
+      <div id="editor" class="hidden">
+        <div class="card section">
+          <div class="row">
+            <strong id="srcname"></strong><span class="dim mono" id="srclen"></span>
+            <span style="margin-left:auto" class="dim">
+              Drag to select · <kbd>Space</kbd> play selection · scroll to zoom
+            </span>
+          </div>
+          <div id="wavewrap"><canvas id="wave"></canvas><canvas id="ruler"></canvas></div>
+          <div class="row">
+            <button class="btn primary" id="playsel">▶ Play selection</button>
+            <button class="btn" id="playall">▶ Play all</button>
+            <button class="btn" id="stop">■ Stop</button>
+            <button class="btn" id="zoomsel">Zoom to selection</button>
+            <button class="btn" id="zoomall">Show all</button>
+          </div>
+          <div class="row">
+            <div class="field">Start
+              <button class="btn nudge" data-nudge="start" data-by="-0.05">−</button>
+              <input type="number" id="start" step="0.01" min="0">
+              <button class="btn nudge" data-nudge="start" data-by="0.05">+</button>
+            </div>
+            <div class="field">End
+              <button class="btn nudge" data-nudge="end" data-by="-0.05">−</button>
+              <input type="number" id="end" step="0.01" min="0">
+              <button class="btn nudge" data-nudge="end" data-by="0.05">+</button>
+            </div>
+            <div>Length <span id="length" class="mono"></span> <span id="lengthnote" class="dim"></span></div>
+          </div>
+        </div>
+
+        <div class="card section">
+          <div class="row">
+            <label class="field">Clip name <input type="text" id="clipid" class="mono" spellcheck="false"></label>
+            <span id="idnote" class="dim"></span>
+          </div>
+          <div class="row dim" style="font-size:13px">Lowercase letters, digits and underscores; it becomes the file name.</div>
+        </div>
+
+        <div class="card section">
+          <div class="row"><strong>Plays on</strong>
+            <span class="dim">Several clips on one event: the game picks one at random. A killstreak level holds one clip, so picking it replaces the current one.</span>
+          </div>
+          <div id="eventpick"></div>
+        </div>
+
+        <div class="row">
+          <button class="btn primary" id="save">Save clip and build</button>
+          <span class="dim" id="savenote"></span>
+        </div>
+        <div id="result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Events -->
+  <section id="events" class="hidden">
+    <div class="row" style="margin-bottom:12px">
+      <input type="text" id="filter" placeholder="Filter events or clips…">
+      <span class="dim">▶ plays the built sound as players hear it. Orange chips are your own clips.</span>
+    </div>
+    <div class="card" id="eventlist"></div>
+  </section>
+</main>
+
+<div id="jobs" class="hidden"></div>
+<div id="busy" class="hidden"><div id="busytext">Working…</div></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const ID_RE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
+const MAX_ID = 50;
+let S = null;                     // server state
+const ctx = new AudioContext();
+let buffer = null, source = null; // decoded source, and what is playing
+let peaks = null;                 // [min, max] pairs per channel sample bucket
+let sel = { start: 0, end: 0 }, view = { from: 0, to: 0 };
+let playStart = 0, playOffset = 0, playEnd = 0;
+let current = null;               // file name being edited
+let clipAudio = null;
+
+// ---------- helpers ----------
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} :
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({ error: r.statusText }));
+    throw Object.assign(new Error(e.error), { status: r.status });
+  }
+  return r.headers.get("Content-Type").startsWith("application/json") ? r.json() : r.arrayBuffer();
+}
+const fmt = (t) => t.toFixed(2);
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function busy(text) { $("#busytext").textContent = text; $("#busy").classList.toggle("hidden", !text); }
+function notice(where, kind, html) { $(where).innerHTML = `<div class="notice ${kind}">${html}</div>`; }
+function warningsHtml(ws) { return ws.length ? `<ul>${ws.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""; }
+function suggestId(name) {
+  return name.replace(/\.[^.]+$/, "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "_").replace(/^[^a-z]+|_+$/g, "").slice(0, MAX_ID);
+}
+async function refresh() {
+  S = await api("/api/state");
+  const custom = Object.keys(S.clips).filter((c) => !c.startsWith("aqs_")).length;
+  $("#status").textContent = `${S.events.length} events · ${custom} custom clip${custom === 1 ? "" : "s"}`;
+  renderSources(); renderEventPick(); renderEvents(); updateId();
+}
+
+// ---------- tabs ----------
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+  for (const id of ["cut", "events"]) $("#" + id).classList.toggle("hidden", id !== b.dataset.tab);
+  stop(); stopClip();
+});
+
+// ---------- sources ----------
+function renderSources() {
+  const list = $("#sourcelist");
+  if (!S.sources.length) { list.innerHTML = `<p class="dim" style="padding:0 8px">No audio files in ${esc(S.source_dir)}</p>`; return; }
+  list.innerHTML = S.sources.map((n) => `<button title="${esc(n)}" class="${n === current ? "on" : ""}">${esc(n)}</button>`).join("");
+  list.querySelectorAll("button").forEach((b, i) => b.onclick = () => load(S.sources[i]));
+}
+
+async function load(name) {
+  stop();
+  current = name; renderSources();
+  busy("Loading " + name + "…");
+  try {
+    const data = await api("/api/source?name=" + encodeURIComponent(name));
+    buffer = await ctx.decodeAudioData(data);
+  } catch (e) { busy(""); notice("#result", "bad", esc(e.message)); return; } finally { busy(""); }
+  $("#empty").classList.add("hidden"); $("#editor").classList.remove("hidden");
+  $("#srcname").textContent = name;
+  $("#srclen").textContent = fmt(buffer.duration) + " s";
+  $("#clipid").value = suggestId(name);
+  $("#result").innerHTML = "";
+  view = { from: 0, to: buffer.duration };
+  sel = { start: 0, end: buffer.duration };
+  computePeaks(); syncInputs(); updateId(); draw();
+}
+
+// ---------- waveform ----------
+const wave = $("#wave"), ruler = $("#ruler");
+function computePeaks() {
+  // Fine buckets once; drawing picks from them for the current zoom.
+  const data = buffer.getChannelData(0), n = Math.min(data.length, 20000);
+  const size = data.length / n;
+  peaks = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    let lo = 1, hi = -1;
+    const a = Math.floor(i * size), b = Math.max(a + 1, Math.floor((i + 1) * size));
+    for (let j = a; j < b; j++) { const v = data[j]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    peaks[2 * i] = lo; peaks[2 * i + 1] = hi;
+  }
+}
+function fit(c) {
+  const r = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== w * r || c.height !== h * r) { c.width = w * r; c.height = h * r; }
+  const g = c.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); return [g, w, h];
+}
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const xOf = (t, w) => (t - view.from) / (view.to - view.from) * w;
+const tOf = (x, w) => view.from + x / w * (view.to - view.from);
+
+function draw() {
+  if (!buffer) return;
+  const [g, w, h] = fit(wave);
+  g.clearRect(0, 0, w, h);
+  const sx = xOf(sel.start, w), ex = xOf(sel.end, w);
+  g.fillStyle = css("--accent-dim"); g.fillRect(sx, 0, ex - sx, h);
+  const n = peaks.length / 2, mid = h / 2;
+  for (let x = 0; x < w; x++) {
+    const t0 = tOf(x, w), t1 = tOf(x + 1, w);
+    let a = Math.floor(t0 / buffer.duration * n), b = Math.ceil(t1 / buffer.duration * n);
+    a = Math.max(0, a); b = Math.min(n, Math.max(b, a + 1));
+    let lo = 0, hi = 0;
+    for (let i = a; i < b; i++) { lo = Math.min(lo, peaks[2 * i]); hi = Math.max(hi, peaks[2 * i + 1]); }
+    const t = (t0 + t1) / 2;
+    g.fillStyle = t >= sel.start && t <= sel.end ? css("--accent") : css("--wave");
+    g.fillRect(x, mid - hi * mid * 0.95, 1, Math.max(1, (hi - lo) * mid * 0.95));
+  }
+  g.fillStyle = css("--accent");
+  g.fillRect(sx - 1, 0, 2, h); g.fillRect(ex - 1, 0, 2, h);
+  if (source) {
+    const px = xOf(playOffset + (ctx.currentTime - playStart), w);
+    g.fillStyle = "#fff"; g.fillRect(px, 0, 1.5, h);
+  }
+  drawRuler();
+}
+function drawRuler() {
+  const [g, w, h] = fit(ruler);
+  g.clearRect(0, 0, w, h);
+  const span = view.to - view.from;
+  const step = [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60].find((s) => span / s <= w / 70) || 120;
+  g.fillStyle = css("--dim"); g.font = "11px system-ui";
+  for (let t = Math.ceil(view.from / step) * step; t <= view.to; t += step) {
+    const x = xOf(t, w); g.fillRect(x, 0, 1, 4);
+    g.fillText(step < 0.1 ? t.toFixed(2) : step < 1 ? t.toFixed(1) : t.toFixed(0), x + 3, 13);
+  }
+}
+
+// Drag: near an edge moves that edge, elsewhere starts a new selection.
+let drag = null;
+wave.addEventListener("mousedown", (e) => {
+  if (!buffer) return;
+  const w = wave.clientWidth, x = e.offsetX, t = clamp(tOf(x, w));
+  const near = (edge) => Math.abs(xOf(sel[edge], w) - x) < 7;
+  drag = near("start") ? "start" : near("end") ? "end" : "new";
+  if (drag === "new") { drag = { anchor: t }; sel = { start: t, end: t }; }
+  syncInputs(); draw();
+});
+window.addEventListener("mousemove", (e) => {
+  if (!drag) return;
+  const r = wave.getBoundingClientRect(), t = clamp(tOf(e.clientX - r.left, r.width));
+  if (drag === "start") sel.start = Math.min(t, sel.end - 0.01);
+  else if (drag === "end") sel.end = Math.max(t, sel.start + 0.01);
+  else sel = { start: Math.min(drag.anchor, t), end: Math.max(drag.anchor, t) };
+  syncInputs(); draw();
+});
+window.addEventListener("mouseup", () => {
+  if (drag && sel.end - sel.start < 0.01) sel = { start: 0, end: buffer.duration };
+  drag = null; syncInputs(); draw();
+});
+wave.addEventListener("mousemove", (e) => {
+  if (drag || !buffer) return;
+  const w = wave.clientWidth;
+  wave.style.cursor = [sel.start, sel.end].some((t) => Math.abs(xOf(t, w) - e.offsetX) < 7) ? "ew-resize" : "crosshair";
+});
+wave.addEventListener("wheel", (e) => {
+  if (!buffer) return;
+  e.preventDefault();
+  const w = wave.clientWidth, at = tOf(e.offsetX, w), k = e.deltaY > 0 ? 1.25 : 0.8;
+  let span = Math.min(buffer.duration, Math.max(0.05, (view.to - view.from) * k));
+  let from = at - (at - view.from) * span / (view.to - view.from);
+  from = Math.max(0, Math.min(from, buffer.duration - span));
+  view = { from, to: from + span }; draw();
+}, { passive: false });
+const clamp = (t) => Math.max(0, Math.min(buffer.duration, t));
+
+$("#zoomsel").onclick = () => {
+  const pad = (sel.end - sel.start) * 0.1 + 0.02;
+  view = { from: Math.max(0, sel.start - pad), to: Math.min(buffer.duration, sel.end + pad) }; draw();
+};
+$("#zoomall").onclick = () => { view = { from: 0, to: buffer.duration }; draw(); };
+addEventListener("resize", draw);
+
+// ---------- selection inputs ----------
+function syncInputs() {
+  $("#start").value = fmt(sel.start); $("#end").value = fmt(sel.end);
+  updateLength();
+}
+function readInputs() {
+  const s = parseFloat($("#start").value), e = parseFloat($("#end").value);
+  if (!isNaN(s) && !isNaN(e) && s < e) { sel = { start: clamp(s), end: clamp(e) }; }
+  updateLength(); draw();
+}
+$("#start").addEventListener("change", readInputs);
+$("#end").addEventListener("change", readInputs);
+document.querySelectorAll("[data-nudge]").forEach((b) => b.onclick = () => {
+  const edge = b.dataset.nudge, by = parseFloat(b.dataset.by);
+  const v = clamp(sel[edge] + by);
+  if (edge === "start" ? v < sel.end : v > sel.start) sel[edge] = v;
+  syncInputs(); draw();
+});
+function chosenEvents() { return [...document.querySelectorAll("#eventpick input:checked")].map((i) => i.value); }
+function updateLength() {
+  const len = sel.end - sel.start;
+  $("#length").textContent = fmt(len) + " s";
+  if (!S) return;
+  const kinds = new Set(chosenEvents().map((n) => S.events.find((e) => e.name === n).kind));
+  const limit = Math.min(...[...kinds].map((k) => S.limits[k]), Infinity);
+  const over = isFinite(limit) && len > limit;
+  $("#length").className = "mono " + (over ? "warn" : "");
+  $("#lengthnote").textContent = isFinite(limit)
+    ? (over ? `over the ${limit} s limit for the chosen events (still allowed, but long)` : `within ${limit} s`)
+    : `kill events: up to ${S.limits.kill} s · round events: up to ${S.limits.round} s`;
+}
+
+// ---------- playback ----------
+function play(from, to) {
+  stop(); stopClip();
+  if (ctx.state === "suspended") ctx.resume();
+  source = ctx.createBufferSource(); source.buffer = buffer; source.connect(ctx.destination);
+  playStart = ctx.currentTime; playOffset = from; playEnd = to;
+  source.onended = () => { source = null; draw(); };
+  source.start(0, from, to - from);
+  requestAnimationFrame(tick);
+}
+function tick() { if (source) { draw(); requestAnimationFrame(tick); } }
+function stop() { if (source) { source.onended = null; source.stop(); source = null; draw(); } }
+$("#playsel").onclick = () => play(sel.start, sel.end);
+$("#playall").onclick = () => play(0, buffer.duration);
+$("#stop").onclick = stop;
+addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || !buffer || $("#cut").classList.contains("hidden")) return;
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  e.preventDefault(); source ? stop() : play(sel.start, sel.end);
+});
+
+// ---------- clip name ----------
+function updateId() {
+  const id = $("#clipid").value, note = $("#idnote");
+  let ok = true;
+  if (!id) { note.textContent = ""; ok = false; }
+  else if (!ID_RE.test(id)) { note.innerHTML = `<span class="bad">use lowercase letters, digits and single underscores, starting with a letter</span>`; ok = false; }
+  else if (id.length > MAX_ID) { note.innerHTML = `<span class="bad">keep it to ${MAX_ID} characters</span>`; ok = false; }
+  else if (S && S.clips[id]) { note.innerHTML = `<span class="warn">a clip with this name exists; saving replaces it</span>`; }
+  else note.innerHTML = `<span class="ok">new clip</span>`;
+  $("#save").disabled = !ok || !buffer;
+  return ok;
+}
+$("#clipid").addEventListener("input", updateId);
+
+// ---------- event picker ----------
+function renderEventPick() {
+  const checked = new Set(chosenEvents());
+  const groups = [["Round events", (e) => e.kind === "round"],
+                  ["Kill events", (e) => e.kind === "kill" && e.kills == null],
+                  ["Killstreak levels", (e) => e.kills != null]];
+  $("#eventpick").innerHTML = groups.map(([title, f]) =>
+    `<h3>${title}</h3>` + S.events.filter(f).map((e) =>
+      `<label title="${esc(e.trigger)}"><input type="checkbox" value="${esc(e.name)}" ${checked.has(e.name) ? "checked" : ""}>
+       <span>${esc(e.name)} <small>${e.kills != null ? e.kills + " kills" : e.clips.length + " clip" + (e.clips.length === 1 ? "" : "s")}</small></span></label>`).join("")
+  ).join("");
+  $("#eventpick").querySelectorAll("input").forEach((i) => i.onchange = () => { updateLength(); updateSaveNote(); });
+  updateSaveNote();
+}
+function updateSaveNote() {
+  const n = chosenEvents().length;
+  $("#savenote").textContent = n ? `Cuts the clip, adds it to ${n} event${n === 1 ? "" : "s"} and rebuilds.`
+                                 : "No event chosen: the clip is saved but nothing plays it yet.";
+}
+
+// ---------- save ----------
+$("#save").onclick = () => save(false);
+function save(force) {
+  if (!updateId()) return;
+  const body = { source: current, start: +fmt(sel.start), end: +fmt(sel.end), id: $("#clipid").value,
+                 events: chosenEvents(), force };
+  queueSave(body);
+}
+function queueSave(body) {
+  enqueue({ path: "/api/save", body, clip: body.id,
+            title: `Save ${body.id} (${fmt(body.end - body.start)} s)` +
+                   (body.events.length ? ` on ${body.events.join(", ")}` : " (no event)"),
+            running: "cutting and building…" });
+}
+
+// ---------- background jobs ----------
+// One request at a time: the server serialises changes anyway, and keeping the browser's
+// few connections free means loading and previewing audio never waits behind a build.
+const jobs = [];
+let jobsRunning = false;
+function enqueue(job) {
+  jobs.push({ ...job, state: "queued" });
+  renderJobs(); runJobs();
+}
+async function runJobs() {
+  if (jobsRunning) return;
+  jobsRunning = true;
+  for (let job; (job = jobs.find((j) => j.state === "queued"));) {
+    job.state = "running"; renderJobs();
+    try {
+      job.result = await api(job.path, job.body);
+      job.state = job.result.warnings.length ? "warn" : "ok";
+    } catch (e) { job.error = e; job.state = "bad"; }
+    try { await refresh(); } catch (e) { /* the next refresh will catch up */ }
+    renderJobs();
+  }
+  jobsRunning = false;
+}
+function renderJobs() {
+  const box = $("#jobs");
+  box.classList.toggle("hidden", !jobs.length);
+  const done = (j) => j.state !== "queued" && j.state !== "running";
+  box.innerHTML = jobs.map((j, i) => {
+    let status;
+    if (j.state === "queued") status = `<span class="dim">waiting…</span>`;
+    else if (j.state === "running") status = `<span class="dim">${esc(j.running)}</span>`;
+    else if (j.state === "bad" && j.error.status === 409)
+      status = `A clip with this name already exists. <button class="btn" data-replace="${i}">Replace it</button> or save it again under another name.`;
+    else if (j.state === "bad") status = esc(j.error.message).replace(/\n/g, "<br>");
+    else status = `Done, <span class="mono">dist/</span> rebuilt.` +
+      (j.clip ? ` <button class="btn" data-hear="${i}">▶ Hear</button>` : "") +
+      (j.result.warnings.length ? `<div style="margin-top:6px">Warnings:</div>${warningsHtml(j.result.warnings)}` : "");
+    return `<div class="notice ${done(j) ? j.state : "pending"}">
+      <div class="head"><b>${esc(j.title)}</b>${done(j) ? `<button data-dismiss="${i}" title="Dismiss">✕</button>` : ""}</div>
+      <div style="margin-top:4px">${status}</div></div>`;
+  }).join("") + (jobs.some(done) ? `<div class="foot">
+      <button class="btn" id="clearjobs">Clear finished</button>
+      <span class="dim">Then commit: <span class="mono">git add clips catalog.toml mapping.toml dist</span></span></div>` : "");
+  box.querySelectorAll("[data-dismiss]").forEach((b) => b.onclick = () => { jobs.splice(+b.dataset.dismiss, 1); renderJobs(); });
+  box.querySelectorAll("[data-hear]").forEach((b) => b.onclick = () => {
+    const id = jobs[+b.dataset.hear].clip;
+    playClip(id, S.clips[id] && S.clips[id].built, b);
+  });
+  box.querySelectorAll("[data-replace]").forEach((b) => b.onclick = () => {
+    const i = +b.dataset.replace, body = { ...jobs[i].body, force: true };
+    jobs.splice(i, 1); queueSave(body);
+  });
+  const clear = $("#clearjobs");
+  if (clear) clear.onclick = () => { for (let i = jobs.length - 1; i >= 0; i--) if (done(jobs[i])) jobs.splice(i, 1); renderJobs(); };
+}
+
+// ---------- events tab ----------
+function renderEvents() {
+  const f = $("#filter").value.trim().toLowerCase();
+  const all = Object.keys(S.clips).sort();
+  const rows = S.events.filter((e) => !f || e.name.toLowerCase().includes(f) || e.clips.some((c) => c.includes(f)));
+  $("#eventlist").innerHTML = rows.map((e) => `
+    <div class="event" data-event="${esc(e.name)}">
+      <div class="name">${esc(e.name)}<span class="badge">${e.kills != null ? e.kills + " kills" : e.kind}</span></div>
+      <div class="meta">${esc(e.trigger.replace(/^[^:]*:\s*/, ""))}</div>
+      <div class="meta">Heard by ${esc(e.hears)}</div>
+      <div class="clips">
+        ${e.clips.length ? "" : `<span class="dim">no sound</span>`}
+        ${e.clips.map((c) => `<span class="chip ${c.startsWith("aqs_") ? "" : "custom"}" data-clip="${esc(c)}">
+            <button class="play" title="Play">▶</button><span class="mono">${esc(c)}</span>
+            <button class="x" title="Remove from ${esc(e.name)}">✕</button></span>`).join("")}
+        <span class="add"><select><option value="">+ add clip…</option>
+          ${all.filter((c) => !e.clips.includes(c)).map((c) => `<option>${esc(c)}</option>`).join("")}</select></span>
+      </div>
+    </div>`).join("") || `<p class="dim" style="padding:16px">Nothing matches.</p>`;
+  document.querySelectorAll("#eventlist .event").forEach((row) => {
+    const ev = row.dataset.event;
+    row.querySelectorAll(".chip").forEach((chip) => {
+      const c = chip.dataset.clip;
+      chip.querySelector(".play").onclick = () => playClip(c, S.clips[c] && S.clips[c].built, chip);
+      chip.querySelector(".x").onclick = () => change("/api/unassign", { event: ev, id: c }, `Remove ${c} from ${ev}`);
+    });
+    row.querySelector("select").onchange = (e) => {
+      const c = e.target.value; if (!c) return;
+      const evObj = S.events.find((x) => x.name === ev);
+      const msg = evObj.kills != null && evObj.clips.length ? `Replace ${evObj.clips[0]} with ${c} on ${ev}` : `Add ${c} to ${ev}`;
+      change("/api/assign", { id: c, events: [ev] }, msg);
+    };
+  });
+}
+$("#filter").addEventListener("input", renderEvents);
+function change(path, body, title) {
+  enqueue({ path, body, title, running: "updating the mapping and building…" });
+}
+function playClip(id, built, el) {
+  stop(); stopClip();
+  clipAudio = new Audio(`/api/clip?id=${encodeURIComponent(id)}${built ? "&built=1" : ""}`);
+  el.classList.add("playing");
+  clipAudio.onended = clipAudio.onerror = () => el.classList.remove("playing");
+  clipAudio.el = el;
+  clipAudio.play();
+}
+function stopClip() { if (clipAudio) { clipAudio.pause(); clipAudio.el.classList.remove("playing"); clipAudio = null; } }
+
+refresh().catch((e) => notice("#result", "bad", esc(e.message)));
+</script>
+</body>
+</html>

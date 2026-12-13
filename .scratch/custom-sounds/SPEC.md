@@ -66,5 +66,5 @@ read-only reference.
 
 ## Out of scope
 
-Deploying to the server or assets bucket, editing the server repo, and a web page for trimming or
-auditioning (maybe later).
+Deploying to the server or assets bucket, and editing the server repo. (A local page for trimming,
+assigning and auditioning, `make ui`, was added after this spec, on 2026-12-03.)

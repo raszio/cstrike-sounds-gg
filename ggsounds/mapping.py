@@ -8,7 +8,9 @@ Two kinds of entry, both `[[event]]`:
 """
 
 import dataclasses
+import json
 import pathlib
+import re
 import tomllib
 
 KINDS = ("kill", "round")
@@ -101,6 +103,33 @@ def parse(entry, number=None):
         kills=kills,
         message=message,
     )
+
+
+_EVENT_HEADER = re.compile(r"^\[\[event\]\][ \t]*(#.*)?$", re.M)
+_NAME_LINE = re.compile(r'^name\s*=\s*("(?:[^"\\]|\\.)*")', re.M)
+_CLIPS_LINE = re.compile(r"^clips\s*=\s*\[[^\]\n]*\]", re.M)
+
+
+def set_clips(text, event_name, clips):
+    """Return mapping.toml `text` with `event_name`'s one-line `clips = [...]` set to `clips`.
+
+    Text only, like catalog.upsert: every other line and comment (even one after the list on
+    the same line) stays as it was. Raises MappingError if the event or its line is not found.
+    """
+    headers = list(_EVENT_HEADER.finditer(text))
+    for i, header in enumerate(headers):
+        end = headers[i + 1].start() if i + 1 < len(headers) else len(text)
+        block = text[header.end():end]
+        name = _NAME_LINE.search(block)
+        if name is None or json.loads(name.group(1)) != event_name:
+            continue
+        line = _CLIPS_LINE.search(block)
+        if line is None:
+            raise MappingError(f"event {event_name!r}: no one-line `clips = [...]` to edit")
+        value = "clips = [" + ", ".join(json.dumps(c) for c in clips) + "]"
+        start = header.end() + line.start()
+        return text[:start] + value + text[header.end() + line.end():]
+    raise MappingError(f"no event named {event_name!r} in mapping.toml")
 
 
 def _message_table(name, message, message_keys):

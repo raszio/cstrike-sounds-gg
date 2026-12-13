@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: build check test cut listen
+.PHONY: build check test cut listen ui
 
 ## build: render clips into dist/sound/gg/ and write dist/addons/amxmodx/configs/AQS.ini
 build:
@@ -23,3 +23,8 @@ cut:
 ## listen: make listen ID=<id> [BUILT=1]  plays the clip file, or with BUILT=1 its built WAV in dist/
 listen:
 	$(PYTHON) -m ggsounds listen --id "$(ID)" $(if $(BUILT),--built)
+
+## ui: make ui [SOURCES=<folder>] [PORT=<n>]  opens a page to cut clips by ear, assign them to
+##     events and preview every event's clips; it builds dist/ after each change (commit by hand)
+ui:
+	$(PYTHON) -m ggsounds ui $(if $(SOURCES),--sources "$(SOURCES)") $(if $(PORT),--port $(PORT))

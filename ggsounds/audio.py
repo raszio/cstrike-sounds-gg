@@ -92,9 +92,12 @@ def _measure(ffmpeg, src):
     return loudness, peak
 
 
-def run(cmd, src):
-    """Run an ffmpeg/ffprobe command line; raise RenderError naming `src` if it fails."""
-    result = subprocess.run(cmd, capture_output=True, text=True)
+def run(cmd, src, binary=False):
+    """Run an ffmpeg/ffprobe command line; raise RenderError naming `src` if it fails.
+
+    Output is text, or bytes (stdout) if `binary`; stderr is always text."""
+    result = subprocess.run(cmd, capture_output=True, text=not binary)
     if result.returncode != 0:
-        raise RenderError(f"{pathlib.Path(cmd[0]).name} failed on {src}:\n{result.stderr.strip()}")
+        stderr = result.stderr if not binary else result.stderr.decode("utf-8", "replace")
+        raise RenderError(f"{pathlib.Path(cmd[0]).name} failed on {src}:\n{stderr.strip()}")
     return result
