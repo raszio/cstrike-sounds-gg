@@ -756,3 +756,9 @@ source = "meme_daaamn.mp3"
 start = 0.0
 end = 1.97
 gain = 4.0
+
+[clip.meme_faah_long]
+file = "clips/meme_faah_long.flac"
+source = "meme_faah_long.mp3"
+start = 0.1
+end = 2.6

@@ -53,7 +53,7 @@ trigger = "HEADSHOT: a kill with a shot to the head (not team kills)"
 hears = "only the killer (HEADSHOT ONLY KILLER = 1)"
 sound_key = "HEADSHOT SOUNDS"
 message_keys = ["HEADSHOT HUDMSG"]
-clips = ["meme_faaah", "meme_faz_o_l", "gg_lima_mama_me_olhando", "meme_daaamn"]
+clips = ["meme_faaah", "meme_faz_o_l", "gg_lima_mama_me_olhando", "meme_daaamn", "meme_faah_long"]
 
 # current KNIFE HUDMSG: "%s SLICED AND DICED %s!"  (1st %s = killer, 2nd %s = victim)
 [[event]]
