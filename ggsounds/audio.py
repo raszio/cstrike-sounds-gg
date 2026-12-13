@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 
 SAMPLE_RATE = 22050
-TARGET_LUFS = -16.0
+TARGET_LUFS = -12.0
 TARGET_TP = -1.0
 SILENCE_LUFS = -69.0  # ebur128 reports -70 when a clip is too short or quiet to gate
 FADE_OUT_SECONDS = 0.05

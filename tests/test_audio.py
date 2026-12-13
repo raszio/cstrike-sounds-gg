@@ -41,9 +41,9 @@ class RenderTest(unittest.TestCase):
                     self.assertEqual(w.getframerate(), 22050)
                     self.assertGreater(w.getnframes(), 0)
 
-    def test_output_is_normalised_to_minus_16_lufs_under_minus_1_dbtp(self):
+    def test_output_is_normalised_to_target_lufs_under_minus_1_dbtp(self):
         lufs, peak = integrated_loudness(audio.render(STOCK_16BIT))
-        self.assertAlmostEqual(lufs, -16.0, delta=1.0)
+        self.assertAlmostEqual(lufs, audio.TARGET_LUFS, delta=1.0)
         self.assertLessEqual(peak, -0.5)
 
     def test_gain_shifts_loudness_by_that_many_db(self):
@@ -101,7 +101,7 @@ class LimiterTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.src = pathlib.Path(self.tmp.name) / "spiky.wav"
         # 2 s of steady tone (about -19 LUFS) with a 5 ms near-full-scale spike at 1 s: the
-        # spike alone would stop a linear gain well short of -16 LUFS.
+        # spike alone would stop a linear gain well short of TARGET_LUFS.
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
                         "aevalsrc='0.15*sin(2*PI*440*t)+if(between(t,1,1.005),0.8*sin(2*PI*3000*t),0)'"
                         ":s=22050:d=2", str(self.src)], check=True)
@@ -111,7 +111,7 @@ class LimiterTest(unittest.TestCase):
 
     def test_reaches_the_target_under_the_ceiling(self):
         lufs, peak = integrated_loudness(audio.render(self.src))
-        self.assertAlmostEqual(lufs, -16.0, delta=1.0)
+        self.assertAlmostEqual(lufs, audio.TARGET_LUFS, delta=1.0)
         self.assertLessEqual(peak, -1.0)
 
     def test_a_positive_gain_makes_it_louder_under_the_ceiling(self):

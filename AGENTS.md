@@ -59,7 +59,7 @@ the server mounts as `cstrike_downloads` and serves through FastDL (see that rep
 ## Gotchas
 
 - Loudness: the build measures each clip with ffmpeg `ebur128` and applies one `volume` gain toward
-  −16 LUFS plus the clip's `gain` (not `loudnorm`, which mismeasures short clips). A clip whose
+  −12 LUFS plus the clip's `gain` (not `loudnorm`, which mismeasures short clips). A clip whose
   peaks would pass −1 dBTP gets an `alimiter` instead (run at 4× the sample rate, gain corrected
   against the measured result, at most 12 dB of limiting); clips under the ceiling are not
   limited, so their bytes stay the same. Custom `gg_`/`meme_` clips carry `gain = 4.0`: at equal
