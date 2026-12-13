@@ -379,8 +379,188 @@ file = "stock/aqs/yourefunny.wav"
 source = "AdvancedQuakeSounds@6e9d36a sound/AQS/yourefunny.wav"
 note = "AQS stock"
 
-[clip.faaah]
-file = "clips/faaah.flac"
+[clip.meme_faaah]
+file = "clips/meme_faaah.flac"
 source = "faaah.mp3"
-start = 0.15
-end = 1.6
+start = 0.0
+end = 1.93
+
+[clip.meme_airhorn_mlg]
+file = "clips/meme_airhorn_mlg.flac"
+source = "airhorn_mlg.mp3"
+start = 0.13
+end = 2.59
+
+[clip.meme_airhorn_mlg_triple]
+file = "clips/meme_airhorn_mlg_triple.flac"
+source = "airhorn_mlg_triple.mp3"
+start = 0.11
+end = 2.44
+
+[clip.meme_bambam_hora_do_show]
+file = "clips/meme_bambam_hora_do_show.flac"
+source = "bambam_hora_do_show.mp3"
+start = 0.0
+end = 3.21
+
+[clip.meme_bambam_quero_esse_treze]
+file = "clips/meme_bambam_quero_esse_treze.flac"
+source = "bambam_quero_esse_treze.mp3"
+start = 0.04
+end = 3.42
+
+[clip.meme_bolsonaro_acabou_porra]
+file = "clips/meme_bolsonaro_acabou_porra.flac"
+source = "bolsonaro_acabou_porra.mp3"
+start = 0.0
+end = 1.25
+
+[clip.meme_bolsonaro_risada]
+file = "clips/meme_bolsonaro_risada.flac"
+source = "bolsonaro_risada.mp3"
+start = 0.14
+end = 3.76
+
+[clip.meme_bom_dia_hadouken]
+file = "clips/meme_bom_dia_hadouken.flac"
+source = "bom_dia_hadouken.mp3"
+start = 0.19
+end = 3.31
+
+[clip.meme_ce_vai_sentar_na_cabeca]
+file = "clips/meme_ce_vai_sentar_na_cabeca.flac"
+source = "ce_vai_sentar_na_cabeca.mp3"
+start = 0.25
+end = 7.49
+
+[clip.meme_corte_rapido]
+file = "clips/meme_corte_rapido.flac"
+source = "corte_rapido.mp3"
+start = 0.07
+end = 3.84
+
+[clip.meme_delicia_friboi]
+file = "clips/meme_delicia_friboi.flac"
+source = "delicia_friboi.mp3"
+start = 0.11
+end = 2.21
+
+[clip.meme_dragonforce]
+file = "clips/meme_dragonforce.flac"
+source = "dragonforce.mp3"
+start = 0.0
+end = 5.47
+
+[clip.meme_faz_o_l]
+file = "clips/meme_faz_o_l.flac"
+source = "faz_o_l.mp3"
+start = 0.34
+end = 3.93
+
+[clip.meme_fracassado]
+file = "clips/meme_fracassado.flac"
+source = "fracassado.mp3"
+start = 0.4
+end = 1.26
+
+[clip.meme_fuz_ro_da]
+file = "clips/meme_fuz_ro_da.flac"
+source = "fuz_ro_da.mp3"
+start = 0.26
+end = 4.21
+
+[clip.meme_hasbulla_marakate]
+file = "clips/meme_hasbulla_marakate.flac"
+source = "hasbulla_marakate.mp3"
+start = 0.09
+end = 0.93
+
+[clip.meme_hello_its_john_cena]
+file = "clips/meme_hello_its_john_cena.flac"
+source = "hello-its-john-cena.mp3"
+start = 0.13
+end = 6.81
+
+[clip.meme_iwbtg_game_over]
+file = "clips/meme_iwbtg_game_over.flac"
+source = "iwbtg_game_over.mp3"
+start = 0.22
+end = 8.27
+
+[clip.gg_jingle_cokigel]
+file = "clips/gg_jingle_cokigel.flac"
+source = "jingle_cokigel.mp3"
+start = 0.0
+end = 3.06
+
+[clip.meme_john_cenaaaa]
+file = "clips/meme_john_cenaaaa.flac"
+source = "john-cenaaaa.mp3"
+start = 0.0
+end = 4.59
+
+[clip.gg_lima_durodano]
+file = "clips/gg_lima_durodano.flac"
+source = "lima_durodano.opus"
+start = 10.48
+end = 14.37
+
+[clip.gg_lima_mama_me_olhando]
+file = "clips/gg_lima_mama_me_olhando.flac"
+source = "lima_mama_me_olhando.ogg"
+start = 18.34
+end = 19.78
+
+[clip.meme_lula_chupa_cana_doce]
+file = "clips/meme_lula_chupa_cana_doce.flac"
+source = "lula_chupa_cana_doce.mp3"
+start = 0.18
+end = 2.26
+
+[clip.gg_lulu_fodasse]
+file = "clips/gg_lulu_fodasse.flac"
+source = "lulu_fodasse.opus"
+start = 0.72
+end = 1.53
+
+[clip.meme_mario_fanfare]
+file = "clips/meme_mario_fanfare.flac"
+source = "mario_fanfare.mp3"
+start = 0.0
+end = 3.05
+
+[clip.gg_mini_mestre_quarta_pesado]
+file = "clips/gg_mini_mestre_quarta_pesado.flac"
+source = "mini_mestre_quarta_pesado.opus"
+start = 4.78
+end = 6.66
+
+[clip.meme_negoes_do_caixao]
+file = "clips/meme_negoes_do_caixao.flac"
+source = "negoes_do_caixao.mp3"
+start = 5.09
+end = 11.13
+
+[clip.meme_puddi_puddi]
+file = "clips/meme_puddi_puddi.flac"
+source = "puddi_puddi.mp3"
+start = 0.0
+end = 2.92
+
+[clip.gg_risada_afobado]
+file = "clips/gg_risada_afobado.flac"
+source = "risada_afobado.aac"
+start = 0.09
+end = 2.2
+
+[clip.gg_risada_lele]
+file = "clips/gg_risada_lele.flac"
+source = "risada_lele.opus"
+start = 0.0
+end = 2.82
+
+[clip.meme_seinfeld_bass_riff]
+file = "clips/meme_seinfeld_bass_riff.flac"
+source = "seinfeld_bass_riff.mp3"
+start = 0.08
+end = 3.0
