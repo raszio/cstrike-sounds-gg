@@ -97,8 +97,9 @@ build.
 killstreak level, or a sound path over 64 characters. It warns about kill-event clips over 2.5 s
 and round-event clips over 6 s.
 
-Loudness: each clip is brought toward −16 LUFS with a −1 dBTP ceiling. Clips with sharp peaks hit
-the ceiling first and stay quieter.
+Loudness: each clip is brought to −16 LUFS plus its `gain`, with a −1 dBTP ceiling. A clip whose
+sharp peaks would pass the ceiling gets a limiter that holds them down, so it still reaches its
+loudness (up to 12 dB of limiting; past that it stays quieter rather than distort).
 
 `make check` fails when the committed `dist/` differs from what `make build` would produce. It
 compares bytes, so a different ffmpeg version can make every WAV look stale.

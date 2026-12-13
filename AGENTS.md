@@ -59,8 +59,11 @@ the server mounts as `cstrike_downloads` and serves through FastDL (see that rep
 ## Gotchas
 
 - Loudness: the build measures each clip with ffmpeg `ebur128` and applies one `volume` gain toward
-  −16 LUFS, capped at −1 dBTP (not `loudnorm`, which mismeasures short clips). Clips with sharp peaks
-  hit the cap and land below −16 LUFS; a positive `gain` cannot push past the cap.
+  −16 LUFS plus the clip's `gain` (not `loudnorm`, which mismeasures short clips). A clip whose
+  peaks would pass −1 dBTP gets an `alimiter` instead (run at 4× the sample rate, gain corrected
+  against the measured result, at most 12 dB of limiting); clips under the ceiling are not
+  limited, so their bytes stay the same. Custom `gg_`/`meme_` clips carry `gain = 4.0`: at equal
+  LUFS they sounded quieter in game than the compressed AQS announcer.
 - `make check` compares bytes. Another ffmpeg version can render different bytes and report every
   WAV stale; `make build` then renames them all, which forces every client to re-download. Keep the
   ffmpeg version stable (the committed `dist/` was built with ffmpeg 6.1.1).
